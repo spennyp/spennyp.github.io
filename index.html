@@ -66,7 +66,14 @@
   nav a.ic:hover, nav a.ic:focus-visible { transform: translateY(-2px); color: var(--moss); background-color: color-mix(in srgb, var(--fg) 7%, transparent); outline: none; }
   nav a.ic:focus-visible { box-shadow: 0 0 0 2px var(--moss); }
   nav a.ic .em { position: absolute; top: 100%; left: 50%; transform: translate(-50%, -2px); white-space: nowrap; font-size: .74rem; color: var(--muted); opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
-  nav a.ic:hover .em, nav a.ic:focus-visible .em { opacity: 1; transform: translate(-50%, 2px); }
+  nav a.ic:not(.on):hover .em, nav a.ic:not(.on):focus-visible .em { opacity: 1; transform: translate(-50%, 2px); }
+  .mailpop { min-width: 0; }
+  .mailpop .addr { display: block; font-weight: 700; font-size: .86rem; user-select: text; -webkit-user-select: text; }
+  .mailpop .acts { display: flex; gap: .4rem; margin-top: .45rem; }
+  .mailpop .acts > * { font: 700 .76rem/1 Manrope, system-ui, sans-serif; color: var(--bg); background: color-mix(in srgb, var(--bg) 14%, transparent); border: 1px solid color-mix(in srgb, var(--bg) 35%, transparent); border-radius: 999px; padding: .42rem .8rem; cursor: pointer; text-decoration: none; touch-action: manipulation; }
+  .mailpop .acts > *:hover, .mailpop .acts > *:focus-visible { background: color-mix(in srgb, var(--bg) 26%, transparent); outline: none; }
+  .mailpop .copy.ok { background: color-mix(in srgb, var(--bg) 30%, transparent); }
+  nav a.ic.on { color: var(--moss); }
   .fade { opacity: 0; transform: translateY(10px); transition: opacity .7s cubic-bezier(.2,.7,.2,1), transform .7s cubic-bezier(.2,.7,.2,1); }
   .ready .fade { opacity: 1; transform: none; }
 
@@ -668,6 +675,48 @@ function pluck(h, geo, opts = {}) {
   document.addEventListener('pointerdown', e => { if (!e.target.closest('.card,.wp')) close(true); });
   addEventListener('keydown', e => { if (e.key === 'Escape') close('esc'); });
   addEventListener('resize', () => { layout(); if (cur) { measure(); const a = anchor(cur), [px, py] = dot(a.i); render(px, py, a.off, a.up, 1, st.o); } });
+})();
+(() => {
+  const link = document.querySelector('nav a.ic[href^="mailto:"]'), addr = link.getAttribute('href').slice(7);
+  const pop = document.createElement('div');
+  pop.className = 'card mailpop above'; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', 'Email address'); pop.id = 'mailpop';
+  pop.innerHTML = `<div class="ci"><span class="addr">${addr}</span><div class="acts"><button type="button" class="copy">Copy</button><a class="send" href="mailto:${addr}">Email</a></div></div>`;
+  document.body.appendChild(pop);
+  link.setAttribute('aria-haspopup', 'dialog'); link.setAttribute('aria-expanded', 'false'); link.setAttribute('aria-controls', 'mailpop');
+  const copyBtn = pop.querySelector('.copy'), reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let open = false, raf = 0, s = .15, o = 0, x = 0, y = 0, okT;
+  function geom() {
+    const r = link.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight, cx = r.left + r.width / 2;
+    x = Math.max(12, Math.min(innerWidth - w - 12, cx - w / 2)); y = Math.max(8, r.top - h - 10);
+    pop.style.setProperty('--ax', Math.max(14, Math.min(w - 14, cx - x)) + 'px');
+    pop.style.transformOrigin = `${cx - x}px ${r.top + r.height / 2 - y}px`;
+  }
+  function paint() { pop.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${s})`; pop.style.opacity = o; pop.style.visibility = o > 0 ? 'visible' : 'hidden'; pop.classList.toggle('show', o > 0); }
+  function anim(to, ms) {
+    cancelAnimationFrame(raf);
+    const s0 = s, o0 = o, s1 = to ? 1 : .15, o1 = to ? 1 : 0;
+    if (reduce.matches) { s = s1; o = o1; paint(); return; }
+    const t0 = performance.now();
+    const tick = now => { const t = Math.min(1, (now - t0) / ms), e = to ? 1 - Math.pow(1 - t, 3) : t * t; s = s0 + (s1 - s0) * e; o = o0 + (o1 - o0) * Math.min(1, to ? t * 2.2 : t); paint(); if (t < 1) raf = requestAnimationFrame(tick); };
+    raf = requestAnimationFrame(tick);
+  }
+  function show() { if (open) return; open = true; pop.style.transform = 'none'; geom(); link.setAttribute('aria-expanded', 'true'); link.classList.add('on'); anim(true, 220); }
+  function hide(refocus) { if (!open) return; open = false; link.setAttribute('aria-expanded', 'false'); link.classList.remove('on'); anim(false, 180); if (refocus) link.focus(); }
+  link.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); open ? hide() : show(); });
+  async function copy() {
+    let ok = false;
+    try { await navigator.clipboard.writeText(addr); ok = true; } catch (e) {
+      const ta = document.createElement('textarea'); ta.value = addr; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+      document.body.appendChild(ta); ta.select(); try { ok = document.execCommand('copy'); } catch (e2) {} ta.remove();
+    }
+    copyBtn.textContent = ok ? 'Copied ✓' : 'Press ⌘C'; copyBtn.classList.toggle('ok', ok);
+    if (!ok) { const r = document.createRange(); r.selectNodeContents(pop.querySelector('.addr')); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); }
+    clearTimeout(okT); okT = setTimeout(() => { copyBtn.textContent = 'Copy'; copyBtn.classList.remove('ok'); }, 1600);
+  }
+  copyBtn.addEventListener('click', e => { e.stopPropagation(); copy(); });
+  document.addEventListener('pointerdown', e => { if (open && !pop.contains(e.target) && !link.contains(e.target)) hide(); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && open) hide(pop.contains(document.activeElement)); });
+  addEventListener('resize', () => { if (open) { geom(); paint(); } });
 })();
 </script>
 </body>
