@@ -42,7 +42,6 @@
   html, body { min-height: 100%; }
   html { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
   img, svg { -webkit-user-drag: none; }
-  html.pcur, html.pcur * { cursor: none !important; }
   body { position: relative; background: var(--sky) fixed var(--bg); color: var(--fg); font: 400 17px/1.55 Manrope, system-ui, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
   #c { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1;
     -webkit-mask-image: radial-gradient(var(--mw, 40rem) var(--mh, 20rem) at var(--mx, 50%) var(--my, 50%), rgba(0,0,0,.14) 62%, #000 100%);
@@ -118,6 +117,8 @@
   @media (max-width: 700px) { body { position: relative; } .scene { position: absolute; height: 150px; } main { padding-bottom: 170px !important; } }
   @media (prefers-reduced-motion: reduce) { .sc, .sc * { animation: none !important; transition: none !important; } }
   .sc .stars circle { animation: twinkle 4s ease-in-out infinite; }
+  .sc .stars circle.near { animation-name: twinkle-near; animation-duration: 2.2s; }
+  @keyframes twinkle-near { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
   :root[data-theme=light] { --bg: #f7ece4; --fg: #2a2232; --muted: #5d5263; --line: #7a4a68; --moss: #7d3b4f; --accent: #b4532f; --rule: #e6d3cc; color-scheme: light; --top: #dbe6ee; --ground: #a3a2bb;
     --sky: linear-gradient(180deg, #dbe6ee 0%, #ebeee9 30%, #f7ece4 52%, #f8dfd2 72%, #f2c4b6 86%, #eaa995 100%); }
   [data-theme=light] .sc-sunset .sun { fill: #ffcf8a; opacity: .95; filter: blur(3px); animation: none; transform: translate(-20px, -64px); }
@@ -273,83 +274,37 @@ function Harmonograph(opts) {
   document.addEventListener('themechange', () => { self.start(); self.finish(); });
   return self;
 }
-/* A tiny pendulum hangs off the cursor and swings as you move. */
-function pendulumCursor(getColor) {
+/* A soft warm light follows the pointer and catches the lines (and stars) under it. */
+function pointerLight(src, busy) {
   if (!matchMedia('(hover: hover) and (pointer: fine)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const cv = document.createElement('canvas');
-  cv.setAttribute('aria-hidden', 'true');
-  cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50;will-change:transform;transform:translateZ(0)';
+  const cv = document.createElement('canvas'), ctx = cv.getContext('2d'), R = 180, root = document.documentElement;
+  cv.setAttribute('aria-hidden', 'true'); cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1';
   document.body.appendChild(cv);
-  document.documentElement.classList.add('pcur');
-  const ctx = cv.getContext('2d', { desynchronized: true });
-  const L = 26, G = 1500, K = 900, C = 12, STEP = 1 / 240, TRAIL = 10, CAP = 25 * Math.PI / 180;
-  let W, H, ox = 0, oy = 0, dpr, color = getColor(), raf = 0, last = 0, acc = 0, idle = 0;
-  let avx = 0, avy = 0, tx = -99, ty = -99, px = -99, py = -99, ppx = -99, ppy = -99, seen = false, hot = 0, hotT = 0, down = 0;
-  let bx = -99, by = -99 + L, vx = 0, vy = 0, obx = bx, oby = by, dirty = null;
-  const trail = [];
-  function size() { dpr = Math.min(devicePixelRatio || 1, 2); const r = cv.getBoundingClientRect(); W = r.width; H = r.height; ox = r.left; oy = r.top; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0); dirty = null; }
-  const recolor = () => { color = getColor(); wake(); };
-  size(); addEventListener('resize', () => { size(); wake(); });
-  document.addEventListener('themechange', recolor);
-  addEventListener('pointermove', e => {
-    tx = e.clientX - ox; ty = e.clientY - oy; hotT = e.target.closest('a,button,[data-hot]') ? 1 : 0;
-    if (!seen) { seen = true; px = ppx = tx; py = ppy = ty; bx = obx = tx; by = oby = ty + L; vx = vy = 0; trail.length = 0; }
-    wake();
-  }, { passive: true });
-  addEventListener('pointerdown', () => { down = 1; vx += (Math.random() < .5 ? -1 : 1) * 110; wake(); });
-  addEventListener('pointerup', () => { down = 0; wake(); });
-  document.addEventListener('mouseleave', () => { seen = false; wake(); });
-  function wake() { idle = 0; if (!raf) { last = 0; raf = requestAnimationFrame(frame); } }
-  function step(h, sx, sy) {
-    const dx = bx - sx, dy = by - sy, d = Math.hypot(dx, dy) || 1e-6, f = -K * (d - L) / d;
-    vx += (f * dx - C * (vx - avx)) * h; vy += (f * dy + G - C * (vy - avy)) * h;
-    bx += vx * h; by += vy * h;
-    let nx = bx - sx, ny = by - sy, nd = Math.hypot(nx, ny) || 1e-6;
-    if (Math.abs(nd - L) > L * .25) { const s = L / nd; nx *= s; ny *= s; nd = L; bx = sx + nx; by = sy + ny; }
-    const a = Math.atan2(nx, ny);
-    if (Math.abs(a) > CAP) {
-      const c = Math.sign(a) * CAP; bx = sx + Math.sin(c) * nd; by = sy + Math.cos(c) * nd;
-      const tx_ = Math.cos(c), ty_ = -Math.sin(c), rv = (vx - avx) * tx_ + (vy - avy) * ty_;
-      if (rv * Math.sign(a) > 0) { vx -= rv * tx_; vy -= rv * ty_; }
-    }
-  }
+  const stars = [...document.querySelectorAll('.sc .stars circle')];
+  let W, H, d, pts = [], tx = 0, ty = 0, x = 0, y = 0, on = false, raf = 0, last = 0, warm, dark;
+  const tone = () => { dark = root.dataset.theme !== 'light'; warm = dark ? '255,214,160' : '255,150,80'; };
+  function size() { d = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = Math.round(W * d); cv.height = Math.round(H * d); pts = stars.map(s => { const r = s.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }); wake(); }
+  function wake() { if (!raf) { last = 0; raf = requestAnimationFrame(frame); } }
   function frame(now) {
-    raf = 0;
-    const dt = last ? Math.min((now - last) / 1000, 0.1) : STEP; last = now;
-    ppx = px; ppy = py; px = tx; py = ty;
-    const k = Math.min(1, dt * 30); avx += ((px - ppx) / dt - avx) * k; avy += ((py - ppy) / dt - avy) * k;
-    acc += dt; let n = Math.floor(acc / STEP); acc -= n * STEP; n = Math.min(n, 48);
-    for (let i = 1; i <= n; i++) { obx = bx; oby = by; const t = i / n; step(STEP, ppx + (px - ppx) * t, ppy + (py - ppy) * t); }
-    const a = acc / STEP, rx = obx + (bx - obx) * a, ry = oby + (by - oby) * a;
-    hot += (hotT - hot) * Math.min(1, dt * 14);
-    trail.push(rx, ry); if (trail.length > TRAIL * 2) trail.splice(0, 2);
-    if (dirty) ctx.clearRect(dirty[0], dirty[1], dirty[2] - dirty[0], dirty[3] - dirty[1]);
-    dirty = null;
-    if (seen) {
-      let x0 = px, y0 = py, x1 = px, y1 = py;
-      for (let i = 0; i < trail.length; i += 2) { const x = trail[i], y = trail[i + 1]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
-      dirty = [Math.floor(x0 - 16), Math.floor(y0 - 16), Math.ceil(x1 + 16), Math.ceil(y1 + 16)];
-      ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineCap = 'round';
-      const m = trail.length / 2, P = i => [trail[2 * Math.max(0, Math.min(m - 1, i))], trail[2 * Math.max(0, Math.min(m - 1, i)) + 1]];
-      for (let i = 1; i < m; i++) {
-        const [ax, ay] = P(i - 2), [b0x, b0y] = P(i - 1), [b1x, b1y] = P(i), [cx, cy] = P(i + 1), k = i / m;
-        ctx.globalAlpha = k * k * 0.5 * (1 - hot); ctx.lineWidth = 0.3 + 1.2 * k;
-        ctx.beginPath(); ctx.moveTo(b0x, b0y);
-        ctx.bezierCurveTo(b0x + (b1x - ax) / 6, b0y + (b1y - ay) / 6, b1x - (cx - b0x) / 6, b1y - (cy - b0y) / 6, b1x, b1y);
-        ctx.stroke();
-      }
-      ctx.globalAlpha = 0.55 * (1 - hot); ctx.lineWidth = 0.8;
-      ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(rx, ry); ctx.stroke();
-      ctx.globalAlpha = 1 - hot; ctx.beginPath(); ctx.arc(rx, ry, 4, 0, 7); ctx.fill();
-      ctx.globalAlpha = 1; ctx.beginPath(); ctx.arc(px, py, 2.2 + hot * 1.2 - down * .6, 0, 7); ctx.fill();
-      if (hot > 0.02) { ctx.globalAlpha = hot; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(px, py, 6 + hot * 8, 0, 7); ctx.stroke(); }
+    raf = 0; const dt = last ? Math.min(.05, (now - last) / 1000) : .016; last = now;
+    const k = 1 - Math.exp(-dt * 9); x += (tx - x) * k; y += (ty - y) * k;
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
+    if (on) {
+      const s = src.width / W, x0 = Math.max(0, x - R), y0 = Math.max(0, y - R), w = Math.min(W, x + R) - x0, h = Math.min(H, y + R) - y0;
+      ctx.setTransform(d, 0, 0, d, 0, 0);
+      if (w > 0 && h > 0) ctx.drawImage(src, x0 * s, y0 * s, w * s, h * s, x0, y0, w, h);
+      const g = (a, r) => { const q = ctx.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, `rgba(${warm},${a})`); q.addColorStop(1, `rgba(${warm},0)`); return q; };
+      ctx.globalCompositeOperation = 'source-in'; ctx.fillStyle = g(dark ? .9 : .75, R); ctx.fillRect(x - R, y - R, 2 * R, 2 * R);
+      ctx.globalCompositeOperation = 'destination-over'; ctx.fillStyle = g(dark ? .07 : .09, R); ctx.fillRect(x - R, y - R, 2 * R, 2 * R);
+      ctx.globalCompositeOperation = 'source-over';
     }
-    const moving = Math.abs(vx) + Math.abs(vy) > 2 || Math.abs(hotT - hot) > .01 || px !== ppx || py !== ppy;
-    let spread = 0; if (trail.length > 2) spread = Math.abs(trail[0] - trail[trail.length - 2]) + Math.abs(trail[1] - trail[trail.length - 1]);
-    idle = moving || spread > .5 ? 0 : idle + 1;
-    if (idle < 3) raf = requestAnimationFrame(frame);
+    stars.forEach((c, i) => c.classList.toggle('near', on && dark && Math.hypot(pts[i][0] - x, pts[i][1] - y) < R));
+    if (Math.abs(tx - x) + Math.abs(ty - y) > .3 || on && busy()) raf = requestAnimationFrame(frame);
   }
-  wake();
+  tone(); size(); addEventListener('resize', size);
+  document.addEventListener('themechange', () => { tone(); wake(); }); addEventListener('pointerup', () => setTimeout(wake, 30));
+  addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; tx = e.clientX; ty = e.clientY; if (!on) { on = true; x = tx; y = ty; } wake(); }, { passive: true });
+  document.addEventListener('mouseleave', () => { on = false; wake(); });
 }
 (() => {
   let seed = 7; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -434,7 +389,7 @@ function pluck(h, geo, opts = {}) {
   const h = Harmonograph({ canvas: document.getElementById('c'), color: () => css('--line'), alpha: () => dark() ? 0.63 : 0.525, width: 0.7, seconds: 26, center: geo });
   h.start();
   pluck(h, geo, { z: 1, skip: 'a,button,main h1,main p,nav,.trail,.card,.thm' });
-  pendulumCursor(() => css('--fg'));
+  pointerLight(document.getElementById('c'), () => h.progress < 1);
   const m = document.getElementById('m');
   requestAnimationFrame(() => requestAnimationFrame(() => m.classList.add('ready')));
 
