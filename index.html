@@ -59,6 +59,7 @@
     mask-image: radial-gradient(var(--mw, 40rem) var(--mh, 20rem) at var(--mx, 50%) var(--my, 50%), rgba(0,0,0,.14) 62%, #000 100%); }
   main { position: relative; z-index: 2; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; width: min(40rem, 100% - 2.5rem); margin: 0 auto; padding: 3rem 0 max(5rem, 22vh); }
   h1 { font-size: clamp(2.4rem, 6vw, 3.8rem); font-weight: 700; letter-spacing: -0.04em; line-height: 1; }
+  h1 .hi { display: block; font-size: max(.42em, .95rem); font-weight: 500; letter-spacing: -.01em; line-height: 1.2; color: var(--muted); margin-bottom: .18em; }
   .tag { font-size: clamp(1.1rem, 2.2vw, 1.35rem); margin-top: .6rem; font-weight: 500; color: var(--moss); }
   .motto { margin-top: .5rem; font-style: italic; font-size: .88rem; color: var(--muted); }
   nav { margin-top: 1.3rem; display: flex; gap: .9rem; flex-wrap: wrap; justify-content: center; }
@@ -222,7 +223,7 @@
   <button data-p="coast" style="--a:#efe5cf;--b:#23686c" aria-label="Coast"></button>
 </div>
 <main id="m">
-  <h1 class="fade">Spencer Perkins</h1>
+  <h1 class="fade"><span class="hi">Hi, I’m</span> Spencer Perkins.</h1>
   <p class="tag fade">I use computers to solve problems.</p>
   <div class="trail" id="trail" role="group" aria-label="The journey so far">
     <svg aria-hidden="true"><defs><mask id="reveal" maskUnits="userSpaceOnUse"><path class="rv"/></mask></defs><path class="route" mask="url(#reveal)"/></svg>
