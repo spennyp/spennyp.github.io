@@ -610,11 +610,12 @@ function pluck(h, geo, opts = {}) {
     if (cur === w && st.o === 1) return;
     cur = w; mark(w); fill(w); trav.classList.remove('go');
     const a = anchor(w), [px, py] = dot(a.i), s0 = cur === w && st.o > 0 ? st.s : .15;
-    tween(260, t => { const e = out(t); render(px, py, a.off, a.up, s0 + (1 - s0) * e, Math.min(1, t * 2.2)); });
+    tween(220, t => { const e = out(t); render(px, py, a.off, a.up, s0 + (1 - s0) * e, Math.min(1, t * 2.2)); });
   }
   function close(now) {
     clearTimeout(hideT);
     const go = () => {
+      if (trip) { stopTrip(); pinned = false; mark(null); return; }
       if (!cur) return;
       const s0 = st.s, o0 = st.o, { px, py, off, up } = st; pinned = false; mark(null); const was = cur; cur = null;
       tween(200, t => { const e = t * t; render(px, py, off, up, s0 + (.15 - s0) * e, o0 * (1 - t)); });
@@ -622,28 +623,30 @@ function pluck(h, geo, opts = {}) {
     };
     now ? go() : (hideT = setTimeout(go, 220));
   }
+  let trip = null;
+  function stopTrip() { if (trip) { cancelAnimationFrame(trip.raf); trip = null; } trav.classList.remove('go'); }
   function travel(from, to) {
     clearTimeout(hideT);
-    const a = anchor(from), i = a.i, j = wps.indexOf(to), L0 = LEN[i], L1 = LEN[j], r = tr.getBoundingClientRect();
-    cur = to; mark(to);
-    const b = (() => { const up = to.classList.contains('up'), lbl = to.querySelector('.lbl').getBoundingClientRect(), [, dy] = dot(j); return { up, below: lbl.bottom + 10 - dy, lblTop: lbl.top - 10 - dy }; })();
-    const ms = Math.min(700, 420 + 70 * Math.abs(j - i));
-    const ci = card.querySelector('.ci'); ci.style.opacity = .55;
-    trav.classList.add('go');
-    tween(ms, t => {
-      const e = ease(t), p = route.getPointAtLength(L0 + (L1 - L0) * e), px = r.left + p.x, py = r.top + p.y;
-      const endOff = b.up ? b.lblTop - ch : b.below, off = a.off + (endOff - a.off) * e;
-      trav.style.transform = `translate3d(${px}px, ${py}px, 0)`;
-      render(px, py, off, e < .5 ? a.up : b.up, 1, 1);
-    }, () => {
-      trav.classList.remove('go');
-      ci.style.transition = 'opacity .12s'; ci.style.opacity = 0;
-      setTimeout(() => {
-        fill(to); const c2 = card.querySelector('.ci'); c2.style.opacity = 0;
-        const n = anchor(to), [px, py] = dot(n.i); render(px, py, n.off, n.up, 1, 1);
-        requestAnimationFrame(() => { c2.style.transition = 'opacity .18s'; c2.style.opacity = 1; });
-      }, reduceMo.matches ? 0 : 120);
-    });
+    const j = wps.indexOf(to);
+    if (reduceMo.matches) { stopTrip(); cur = to; mark(to); fill(to); const n = anchor(to), [px, py] = dot(j); render(px, py, n.off, n.up, 1, 1); return; }
+    if (trip) { if (trip.dest !== j) { trip.dest = j; mark(to); if (trip.L != null) run(); } return; }
+    trip = { dest: j, L: null, raf: 0 }; mark(to);
+    const s0 = st.s, o0 = st.o, { px, py, off, up } = st, startL = LEN[wps.indexOf(from)];
+    cur = null;
+    tween(180, t => { const e = t * t; render(px, py, off, up, s0 + (.15 - s0) * e, o0 * (1 - t)); }, () => { if (!trip) return; trip.L = startL; place(startL); trav.classList.add('go'); run(); });
+  }
+  function place(L) { const r = tr.getBoundingClientRect(), p = route.getPointAtLength(L); trav.style.transform = `translate3d(${r.left + p.x}px, ${r.top + p.y}px, 0)`; }
+  function run() {
+    cancelAnimationFrame(trip.raf);
+    const L0 = trip.L, L1 = LEN[trip.dest], total = LEN[LEN.length - 1] || 1, ms = 350 + 250 * Math.min(1, Math.abs(L1 - L0) / total), t0 = performance.now();
+    const tick = now => {
+      if (!trip) return;
+      const t = Math.min(1, (now - t0) / ms); trip.L = L0 + (L1 - L0) * ease(t); place(trip.L);
+      if (t < 1) { trip.raf = requestAnimationFrame(tick); return; }
+      const w = wps[trip.dest]; trip = null; trav.classList.remove('go');
+      cur = null; st.o = 0; open(w);
+    };
+    trip.raf = requestAnimationFrame(tick);
   }
   const fine = matchMedia('(hover: hover)').matches;
   wps.forEach(w => {
@@ -653,6 +656,7 @@ function pluck(h, geo, opts = {}) {
     pin.addEventListener('blur', e => { if (!pinned && !card.contains(e.relatedTarget)) close(); });
     pin.addEventListener('click', e => {
       e.stopPropagation();
+      if (trip) { travel(null, w); return; }
       if (pinned && cur === w) { if (fine || performance.now() - focusT > 400) close(true); return; }
       if (pinned && cur && cur !== w) { travel(cur, w); return; }
       pinned = true; open(w);
