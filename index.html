@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Spencer Perkins</title>
 <meta name="description" content="I use computers to solve problems.">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4efe4">
@@ -30,10 +30,15 @@
   [data-pal=coast] { --bg: #efe5cf; --fg: #163035; --muted: #5d6763; --line: #23686c; --moss: #1f6a68; --accent: #87511b; --rule: #dbcfb3; color-scheme: light; }
   [data-pal=fog] { --bg: #e2e6e1; --fg: #222c28; --muted: #58625c; --line: #4f6659; --moss: #3f5a4c; --accent: #8a4f35; --rule: #cbd2cb; color-scheme: light; }
   [data-pal=sunset] { --bg: #151a2b; --fg: #f4e7d1; --muted: #d4c7cb; --line: #f2c27c; --moss: #f0a57a; --accent: #ffb38a; --rule: #2f2f45; color-scheme: dark; }
+  :root { --top: var(--bg); --ground: var(--bg); }
+  [data-pal=sunset] { --top: #121726; --ground: #171624; }
+  [data-pal=coast] { --ground: #d8ccac; }
+  @media (prefers-color-scheme: dark) { [data-pal=coast] { --ground: #394a46; } }
+  html { background: var(--ground); }
   [data-pal=sunset] body { background: linear-gradient(180deg, #121726 0%, #1b1d33 45%, #3b2840 68%, #8e4a3e 84%, #d98a4e 94%, #edb86a 100%) fixed; }
   [data-pal=sunset] body::before { content: ""; position: fixed; left: 0; right: 0; bottom: 0; height: 24vh; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 240' preserveAspectRatio='none'%3E%3Cpath fill='%232a2338' d='M0 150 L120 95 L210 130 L330 60 L450 120 L560 85 L690 140 L820 70 L930 115 L1050 50 L1180 120 L1290 90 L1440 130 V240 H0Z'/%3E%3Cpath fill='%23171624' d='M0 190 L150 140 L260 175 L400 120 L520 170 L640 150 L780 185 L900 135 L1030 180 L1160 140 L1300 175 L1440 155 V240 H0Z'/%3E%3C/svg%3E") 0 100% / 100% 100% no-repeat; }
   body { transition: background-color .6s, color .6s; }
-  .pal { position: fixed; top: 1.1rem; right: 1.2rem; z-index: 40; display: flex; gap: .5rem; align-items: center; font-size: .74rem; color: var(--muted); }
+  .pal { position: fixed; top: calc(1.1rem + env(safe-area-inset-top)); right: calc(1.2rem + env(safe-area-inset-right)); z-index: 40; display: flex; gap: .5rem; align-items: center; font-size: .74rem; color: var(--muted); }
   .pal .name { text-align: right; transition: opacity .2s; }
   .pal button { width: 1.05rem; height: 1.05rem; padding: 0; border-radius: 50%; border: 1px solid var(--rule); cursor: pointer; background: linear-gradient(135deg, var(--a) 50%, var(--b) 50%); transition: transform .25s cubic-bezier(.3,1.6,.5,1); position: relative; }
   .pal button:hover, .pal button:focus-visible { transform: scale(1.25); outline: none; }
@@ -141,7 +146,7 @@
   @keyframes leafsway { from { transform: rotate(-1.6deg); } to { transform: rotate(1.6deg); } }
   @media (prefers-color-scheme: dark) { [data-pal=greenery] .sc-greenery .back { opacity: .22; } [data-pal=greenery] .sc-greenery .front { opacity: .36; } }
 
-  .sc-redwood { overflow: hidden; }
+  .sc-redwood { overflow: visible; top: auto; height: calc(100% * 320 / 220); clip-path: inset(-100vh 0 -100vh 0); }
   .sc-redwood .far, .sc-redwood .near { fill: none; opacity: 1; }
   .sc-redwood .tr { fill: #8a4a33; } .sc-redwood .fo { fill: var(--line); }
   .sc-redwood .far .tr { opacity: .14; } .sc-redwood .far .fo { opacity: .08; }
@@ -151,7 +156,7 @@
     html, body { height: 100%; overflow: hidden; }
     body { font-size: 15px; }
     .scene { position: fixed; height: clamp(56px, 10svh, 96px); }
-    main { height: 100svh; min-height: 0; justify-content: center; width: calc(100% - 2rem); padding: 2.6rem 0 calc(clamp(56px, 10svh, 96px) + .5rem) !important; }
+    main { height: 100svh; min-height: 0; justify-content: center; width: calc(100% - 2rem); padding: calc(2.6rem + env(safe-area-inset-top)) 0 calc(clamp(56px, 10svh, 96px) + .5rem + env(safe-area-inset-bottom)) !important; }
     h1 { font-size: clamp(1.9rem, 9.2vw, 2.6rem); }
     .tag { font-size: clamp(.95rem, 4.3vw, 1.15rem); margin-top: .45rem; }
     .trail { height: clamp(120px, 22svh, 190px); margin-top: clamp(.6rem, 3svh, 1.6rem); }
@@ -162,7 +167,7 @@
   @media (max-height: 520px) {
     html, body { height: 100%; overflow: hidden; }
     .scene { position: fixed; height: 48px; }
-    main { height: 100svh; min-height: 0; justify-content: center; padding: 1rem 0 56px !important; }
+    main { height: 100svh; min-height: 0; justify-content: center; padding: calc(1rem + env(safe-area-inset-top)) env(safe-area-inset-right) calc(56px + env(safe-area-inset-bottom)) env(safe-area-inset-left) !important; }
     h1 { font-size: 1.9rem; }
     .tag { font-size: 1rem; margin-top: .3rem; }
     .trail { height: 120px; margin-top: .6rem; }
@@ -174,20 +179,20 @@
 </head>
 <body>
 <div class="scene" aria-hidden="true">
-  <svg class="sc sc-redwood" viewBox="0 0 1440 220" preserveAspectRatio="xMidYMax slice"><g class="far"></g><g class="near"></g></svg>
+  <svg class="sc sc-redwood" viewBox="0 -100 1440 320" preserveAspectRatio="xMidYMax slice"><defs><linearGradient id="rwfade" gradientUnits="userSpaceOnUse" x1="0" y1="-100" x2="0" y2="-10"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff"/></linearGradient><mask id="rwmask" maskUnits="userSpaceOnUse" x="-20000" y="-100" width="40000" height="1400"><rect x="-20000" y="-100" width="40000" height="1400" fill="url(#rwfade)"/></mask></defs><g mask="url(#rwmask)"><g class="far"></g><g class="near"></g></g></svg>
   <svg class="sc sc-coast" viewBox="0 0 1440 220" preserveAspectRatio="xMidYMax slice">
-    <path class="sea" d="M0 110 H1440 V220 H0Z"/>
+    <path class="sea" d="M0 110 H1440 V1220 H0Z"/>
     <g class="waves"><path class="w1"/><path class="w2"/></g>
-    <path class="sand" d="M0 175 C240 160 420 168 640 172 S1100 158 1440 166 V220 H0Z"/>
+    <path class="sand" d="M0 175 C240 160 420 168 640 172 S1100 158 1440 166 V1220 H0Z"/>
   </svg>
   <svg class="sc sc-fog" viewBox="0 0 1440 220" preserveAspectRatio="xMidYMax slice">
-    <path class="hills" d="M0 150 C180 110 330 120 480 140 S760 100 940 128 S1260 112 1440 135 V220 H0Z"/>
+    <path class="hills" d="M0 150 C180 110 330 120 480 140 S760 100 940 128 S1260 112 1440 135 V1220 H0Z"/>
     <g class="banks"><ellipse class="f1" cx="300" cy="150" rx="420" ry="34"/><ellipse class="f2" cx="1000" cy="170" rx="520" ry="30"/><ellipse class="f3" cx="700" cy="120" rx="360" ry="22"/></g>
   </svg>
   <svg class="sc sc-sunset" viewBox="0 0 1440 220" preserveAspectRatio="xMidYMax slice">
     <circle class="sun" cx="980" cy="140" r="46"/>
-    <path class="ridge1" d="M0 150 L120 95 L210 130 L330 60 L450 120 L560 85 L690 140 L820 70 L930 115 L1050 50 L1180 120 L1290 90 L1440 130 V220 H0Z"/>
-    <path class="ridge2" d="M0 190 L150 140 L260 175 L400 120 L520 170 L640 150 L780 185 L900 135 L1030 180 L1160 140 L1300 175 L1440 155 V220 H0Z"/>
+    <path class="ridge1" d="M0 150 L120 95 L210 130 L330 60 L450 120 L560 85 L690 140 L820 70 L930 115 L1050 50 L1180 120 L1290 90 L1440 130 V1220 H0Z"/>
+    <path class="ridge2" d="M0 190 L150 140 L260 175 L400 120 L520 170 L640 150 L780 185 L900 135 L1030 180 L1160 140 L1300 175 L1440 155 V1220 H0Z"/>
     <g class="stars"></g>
   </svg>
 </div>
@@ -337,6 +342,11 @@ function pendulumCursor(getColor) {
   }
   requestAnimationFrame(frame);
 }
+function syncTheme() {
+  const c = getComputedStyle(document.documentElement).getPropertyValue('--top').trim();
+  if (c) document.querySelectorAll('meta[name=theme-color]').forEach(m => m.setAttribute('content', c));
+}
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', syncTheme);
 function palettePicker(onChange) {
   const root = document.documentElement, name = document.getElementById('palname'), btns = [...document.querySelectorAll('.pal button')];
   let cur = 'redwood';
@@ -345,6 +355,7 @@ function palettePicker(onChange) {
     btns.forEach(x => x.setAttribute('aria-pressed', x === b));
     cur = name.textContent = b.getAttribute('aria-label').toLowerCase();
     try { localStorage.setItem('pal', b.dataset.p); } catch (e) {}
+    syncTheme();
     if (!quiet && onChange) onChange();
   }
   btns.forEach(b => b.addEventListener('click', e => { e.stopPropagation(); set(b); }));
@@ -356,15 +367,7 @@ function palettePicker(onChange) {
 }
 (() => {
   let seed = 7; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const tree = (x, h, w) => {
-    const base = 220 - h * .12, top = 220 - h, N = Math.max(8, Math.round(h / 9)), L = [], R = [];
-    for (let i = 0; i <= N; i++) { const y = base - (base - top) * i / N, hw = w * Math.pow(1 - i / N, .8) * (i % 2 ? .78 : 1) + .6; L.push(`${(x - hw).toFixed(1)} ${y.toFixed(1)}`); R.unshift(`${(x + hw).toFixed(1)} ${y.toFixed(1)}`); }
-    return `M${x - 1.6} 220L${x - 1.6} ${base}L${L.join('L')}L${R.join('L')}L${x + 1.6} ${base}L${x + 1.6} 220Z`;
-  };
-  const grove = (n, hmin, hmax) => { let d = ''; for (let i = 0; i < n; i++) { const x = (i + r() * .8) * 1440 / n; d += tree(+x.toFixed(1), hmin + r() * (hmax - hmin), 7 + r() * 6); } return d; };
-  const ns = 'http://www.w3.org/2000/svg', mk = (g, d) => { const p = document.createElementNS(ns, 'path'); p.setAttribute('d', d); g.appendChild(p); };
-  mk(document.querySelector('.sc-redwood .far'), grove(46, 70, 140));
-  mk(document.querySelector('.sc-redwood .near'), grove(26, 110, 215) + 'M0 212 H1440 V220 H0Z');
+  const ns = 'http://www.w3.org/2000/svg';
   const wave = (y, a, k) => { let d = `M-120 ${y}`; for (let x = -120; x <= 1560; x += 60) d += ` Q${x + 30} ${y + (x / 60 % 2 ? a : -a) * k} ${x + 60} ${y}`; return d; };
   document.querySelector('.sc-coast .w1').setAttribute('d', wave(168, 5, 1));
   document.querySelector('.sc-coast .w2').setAttribute('d', wave(150, 4, 1));
@@ -414,6 +417,7 @@ function pluck(h, geo, opts = {}) {
   svg.setAttribute('class', 'sc sc-greenery'); svg.setAttribute('viewBox', '0 0 1440 220'); svg.setAttribute('preserveAspectRatio', 'xMidYMax slice');
   const back = document.createElementNS(ns, 'g'), front = document.createElementNS(ns, 'g');
   back.setAttribute('class', 'back'); front.setAttribute('class', 'front'); svg.append(back, front);
+  const ground = document.createElementNS(ns, 'path'); ground.setAttribute('d', 'M-4000 219.5H5440V1220H-4000Z'); front.appendChild(ground);
   const blade = (x, h, lean, w) => `M${f1(x - w)} 220Q${f1(x + lean * .3)} ${f1(220 - h * .6)} ${f1(x + lean)} ${f1(220 - h)}Q${f1(x + lean * .25 + w)} ${f1(220 - h * .55)} ${f1(x + w)} 220Z`;
   const leaf = (x, y, len, ang, w) => { const c = Math.cos(ang), s = Math.sin(ang), tx = x + c * len, ty = y - s * len, nx = -s * w, ny = -c * w, mx = x + c * len * .5, my = y - s * len * .5;
     return `M${f1(x)} ${f1(y)}Q${f1(mx + nx)} ${f1(my + ny)} ${f1(tx)} ${f1(ty)}Q${f1(mx - nx)} ${f1(my - ny)} ${f1(x)} ${f1(y)}Z`; };
@@ -443,7 +447,7 @@ function pluck(h, geo, opts = {}) {
   const f1 = n => n.toFixed(1);
   function redwood(x, h, tw) {
     const base = 220, top = base - h;
-    let trunk = `M${f1(x - tw / 2)} ${base}L${f1(x - tw * .22)} ${f1(top + 6)}L${f1(x + tw * .22)} ${f1(top + 6)}L${f1(x + tw / 2)} ${base}Z`;
+    let trunk = `M${f1(x - tw / 2)} 1220L${f1(x - tw / 2)} ${base}L${f1(x - tw * .22)} ${f1(top + 6)}L${f1(x + tw * .22)} ${f1(top + 6)}L${f1(x + tw / 2)} ${base}L${f1(x + tw / 2)} 1220Z`;
     let fol = '';
     const fBottom = base - h * (.42 + r() * .12), fh = fBottom - top, N = Math.max(6, Math.round(fh / 9));
     for (let i = 0; i < N; i++) {
@@ -456,15 +460,27 @@ function pluck(h, geo, opts = {}) {
     fol += `M${f1(x)} ${f1(top - 2)}C${f1(x + 4)} ${f1(top + 4)} ${f1(x + 4)} ${f1(top + 14)} ${f1(x)} ${f1(top + 16)}C${f1(x - 4)} ${f1(top + 14)} ${f1(x - 4)} ${f1(top + 4)} ${f1(x)} ${f1(top - 2)}Z`;
     return [trunk, fol];
   }
-  function grove(g, n, hmin, hmax, twmin, twmax) {
+  function grove(g, x0, vw, n, hmin, hmax, twmin, twmax) {
     let T = '', F = '';
-    for (let i = 0; i < n; i++) { const x = (i + .15 + r() * .7) * 1440 / n; const [a, b] = redwood(x, hmin + r() * (hmax - hmin), twmin + r() * (twmax - twmin)); T += a; F += b; }
+    for (let i = 0; i < n; i++) { const x = x0 + (i + .15 + r() * .7) * vw / n; const [a, b] = redwood(x, hmin + r() * (hmax - hmin), twmin + r() * (twmax - twmin)); T += a; F += b; }
     g.innerHTML = '';
     const pt = document.createElementNS(ns, 'path'); pt.setAttribute('class', 'tr'); pt.setAttribute('d', T); g.appendChild(pt);
     const pf = document.createElementNS(ns, 'path'); pf.setAttribute('class', 'fo'); pf.setAttribute('d', F); g.appendChild(pf);
   }
-  grove(document.querySelector('.sc-redwood .far'), 16, 120, 210, 4, 7);
-  grove(document.querySelector('.sc-redwood .near'), 9, 150, 300, 8, 14);
+  const svg = document.querySelector('.sc-redwood');
+  let lastVw = 0;
+  function layout() {
+    const box = svg.getBoundingClientRect();
+    if (!box.width || !box.height) return;
+    const vw = Math.max(320, box.width * 320 / box.height);
+    if (Math.abs(vw - lastVw) < 1) return;
+    lastVw = vw; seed = 11;
+    const x0 = (1440 - vw) / 2;
+    svg.setAttribute('viewBox', `${f1(x0)} -100 ${f1(vw)} 320`);
+    grove(svg.querySelector('.far'), x0, vw, Math.max(3, Math.round(16 * vw / 1440)), 120, 210, 4, 7);
+    grove(svg.querySelector('.near'), x0, vw, Math.max(2, Math.round(9 * vw / 1440)), 150, 300, 8, 14);
+  }
+  layout(); addEventListener('resize', layout);
 })();
 
 (() => {
