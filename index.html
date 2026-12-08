@@ -59,9 +59,14 @@
   h1 { font-size: clamp(2.4rem, 6vw, 3.8rem); font-weight: 700; letter-spacing: -0.04em; line-height: 1; }
   .tag { font-size: clamp(1.1rem, 2.2vw, 1.35rem); margin-top: .6rem; font-weight: 500; color: var(--moss); }
   .motto { margin-top: .5rem; font-style: italic; font-size: .88rem; color: var(--muted); }
-  nav { margin-top: 1.3rem; display: flex; gap: 1.4rem; flex-wrap: wrap; justify-content: center; }
+  nav { margin-top: 1.3rem; display: flex; gap: .9rem; flex-wrap: wrap; justify-content: center; }
   a { color: var(--fg); text-decoration: none; background: linear-gradient(var(--moss), var(--moss)) 0 100% / 100% 1px no-repeat; transition: background-size .3s, color .2s; padding-bottom: 1px; }
   a:hover { color: var(--line); background-size: 100% 2px; }
+  nav a.ic { position: relative; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border-radius: 50%; background: none; color: var(--fg); transition: transform .2s cubic-bezier(.3,1.6,.5,1), color .2s, background-color .2s; touch-action: manipulation; }
+  nav a.ic:hover, nav a.ic:focus-visible { transform: translateY(-2px); color: var(--moss); background-color: color-mix(in srgb, var(--fg) 7%, transparent); outline: none; }
+  nav a.ic:focus-visible { box-shadow: 0 0 0 2px var(--moss); }
+  nav a.ic .em { position: absolute; top: 100%; left: 50%; transform: translate(-50%, -2px); white-space: nowrap; font-size: .74rem; color: var(--muted); opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
+  nav a.ic:hover .em, nav a.ic:focus-visible .em { opacity: 1; transform: translate(-50%, 2px); }
   .fade { opacity: 0; transform: translateY(10px); transition: opacity .7s cubic-bezier(.2,.7,.2,1), transform .7s cubic-bezier(.2,.7,.2,1); }
   .ready .fade { opacity: 1; transform: none; }
 
@@ -90,9 +95,10 @@
   .tip { display: none; }
 
   ::selection { background: color-mix(in srgb, var(--moss) 30%, transparent); color: inherit; }
-  .card { position: fixed; z-index: 30; left: 0; top: 0; width: max-content; min-width: 10rem; max-width: min(16rem, calc(100vw - 24px)); text-align: left; font-size: .8rem; line-height: 1.4; color: var(--bg); background: var(--fg); padding: .5rem .7rem .55rem; border-radius: .6rem; box-shadow: 0 6px 24px rgba(0,0,0,.18); opacity: 0; visibility: hidden; transform: translateY(var(--dy, 4px)); transition: opacity .18s ease, transform .22s cubic-bezier(.2,.8,.3,1), visibility 0s .22s; text-shadow: none; }
-  .card.show { opacity: 1; visibility: visible; transform: none; transition: opacity .18s ease, transform .22s cubic-bezier(.2,.8,.3,1), visibility 0s; }
-  .card::after { content: ""; position: absolute; left: var(--ax, 50%); width: 10px; height: 10px; background: inherit; transform: translateX(-50%) rotate(45deg); border-radius: 2px; }
+  .card { position: fixed; z-index: 30; left: 0; top: 0; width: max-content; min-width: 10rem; max-width: min(16rem, calc(100vw - 24px)); text-align: left; font-size: .8rem; line-height: 1.4; color: var(--bg); background: var(--fg); padding: .5rem .7rem .55rem; border-radius: .6rem; box-shadow: 0 6px 24px rgba(0,0,0,.18); opacity: 0; visibility: hidden; will-change: transform, opacity; text-shadow: none; }
+  .card::after { content: ""; position: absolute; left: 0; width: 10px; height: 10px; background: inherit; transform: translateX(calc(var(--ax, 50%) - 50%)) rotate(45deg); border-radius: 2px; }
+  .traveler { position: fixed; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px 3px color-mix(in srgb, var(--accent) 55%, transparent); opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 31; will-change: transform; }
+  .traveler.go { opacity: 1; }
   .card.below::after { top: -4px; } .card.above::after { bottom: -4px; }
   .card::before { content: ""; position: absolute; left: 0; right: 0; height: 14px; }
   .card.below::before { top: -14px; } .card.above::before { bottom: -14px; }
@@ -218,9 +224,9 @@
   </div>
   <p class="motto fade">It&rsquo;s about the journey, not the destination.</p>
   <nav class="fade">
-    <a href="https://github.com/spennyp">GitHub</a>
-    <a href="https://www.linkedin.com/in/spencerjperkins/">LinkedIn</a>
-    <a href="mailto:hello@spencerperkins.me">hello@spencerperkins.me</a>
+    <a class="ic" href="https://github.com/spennyp" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg></a>
+    <a class="ic" href="https://www.linkedin.com/in/spencerjperkins/" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg></a>
+    <a class="ic" href="mailto:hello@spencerperkins.me" aria-label="Email hello@spencerperkins.me" title="hello@spencerperkins.me"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span class="em" aria-hidden="true">hello@spencerperkins.me</span></a>
   </nav>
 </main>
 <div class="card" id="card" role="tooltip"></div>
@@ -532,6 +538,7 @@ function pluck(h, geo, opts = {}) {
   const tr = document.getElementById('trail'), route = tr.querySelector('.route'), rv = tr.querySelector('.rv');
   const wps = [...tr.querySelectorAll('.wp')], card = document.getElementById('card');
   const WALK = 3;
+  let P = [], LEN = [];
   tr.style.setProperty('--walk', WALK + 's');
   function layout() {
     const W = tr.clientWidth, H = tr.clientHeight, narrow = W < 520;
@@ -548,6 +555,7 @@ function pluck(h, geo, opts = {}) {
     const len = route.getTotalLength(), segs = d.split(' C'), tmp = document.createElementNS('http://www.w3.org/2000/svg', 'path'), fr = [0];
     for (let i = 1; i < segs.length; i++) { tmp.setAttribute('d', segs.slice(0, i + 1).join(' C')); fr.push(tmp.getTotalLength() / len); }
     rv.style.strokeDasharray = len; rv.style.strokeDashoffset = len;
+    P = pts; LEN = fr.map(f => f * len);
     wps.forEach((w, i) => {
       const peak = (i === 0 ? pts[0][1] > pts[1][1] : i === pts.length - 1 ? pts[i][1] > pts[i - 1][1] : pts[i][1] > pts[i - 1][1]) ? 'dn' : 'up';
       w.style.setProperty('--x', pts[i][0] + 'px'); w.style.setProperty('--y', pts[i][1] + 'px');
@@ -569,45 +577,93 @@ function pluck(h, geo, opts = {}) {
   maskFit(); addEventListener('resize', maskFit); document.fonts && document.fonts.ready.then(() => { maskFit(); layout(); });
   requestAnimationFrame(() => tr.classList.add('go'));
 
-  let cur = null, hideT, focusT = 0;
-  function place(w) {
-    const lbl = w.querySelector('.lbl').getBoundingClientRect(), pin = w.querySelector('.pin').getBoundingClientRect();
-    const up = w.classList.contains('up'), cw = card.offsetWidth, ch = card.offsetHeight, cx = pin.left + pin.width / 2;
-    const left = Math.max(12, Math.min(innerWidth - cw - 12, cx - cw / 2));
-    const top = up ? lbl.top - ch - 10 : lbl.bottom + 10;
-    card.style.left = left + 'px'; card.style.top = top + 'px';
-    card.style.setProperty('--ax', Math.max(14, Math.min(cw - 14, cx - left)) + 'px');
-    card.style.setProperty('--dy', up ? '4px' : '-4px');
-    card.classList.toggle('above', up); card.classList.toggle('below', !up);
+  let cur = null, pinned = false, hideT, focusT = 0, anim = 0, st = { x: 0, y: 0, s: 1, o: 0 }, cw = 0, ch = 0;
+  const reduceMo = matchMedia('(prefers-reduced-motion: reduce)');
+  const trav = document.createElement('i'); trav.className = 'traveler'; trav.setAttribute('aria-hidden', 'true'); document.body.appendChild(trav);
+  const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, out = t => 1 - Math.pow(1 - t, 3);
+  function dot(i) { const r = tr.getBoundingClientRect(); return [r.left + P[i][0], r.top + P[i][1]]; }
+  function measure() { card.style.transform = 'none'; cw = card.offsetWidth; ch = card.offsetHeight; }
+  function anchor(w) {
+    const i = wps.indexOf(w), up = w.classList.contains('up'), lbl = w.querySelector('.lbl').getBoundingClientRect(), [dx, dy] = dot(i);
+    return { i, up, off: up ? lbl.top - 10 - ch - dy : lbl.bottom + 10 - dy };
   }
-  function show(w) {
-    clearTimeout(hideT);
-    if (cur !== w) {
-      wps.forEach(x => { x.classList.toggle('on', x === w); x.querySelector('.pin').setAttribute('aria-expanded', x === w); });
-      card.innerHTML = w.querySelector('.tip').innerHTML; cur = w;
-    }
-    place(w); card.classList.add('show');
+  function render(px, py, off, up, s, o) {
+    const x = Math.max(12, Math.min(innerWidth - cw - 12, px - cw / 2)), y = Math.max(8, Math.min(innerHeight - ch - 8, py + off)), ax = Math.max(14, Math.min(cw - 14, px - x));
+    st = { x, y, s, o, px, py, off, up };
+    card.style.setProperty('--ax', ax + 'px');
+    card.style.transformOrigin = `${ax}px ${up ? py - y : py - y}px`;
+    card.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${s})`;
+    card.style.opacity = o; card.style.visibility = o > 0 ? 'visible' : 'hidden';
+    card.classList.toggle('above', up); card.classList.toggle('below', !up); card.classList.toggle('show', o > 0);
   }
-  function hide(now) {
+  function tween(ms, f, done) {
+    cancelAnimationFrame(anim);
+    if (reduceMo.matches) { f(1); done && done(); return; }
+    const t0 = performance.now();
+    const tick = now => { const t = Math.min(1, (now - t0) / ms); f(t); if (t < 1) anim = requestAnimationFrame(tick); else { anim = 0; done && done(); } };
+    anim = requestAnimationFrame(tick);
+  }
+  function fill(w) { card.innerHTML = '<div class="ci">' + w.querySelector('.tip').innerHTML + '</div>'; measure(); }
+  function mark(w) { wps.forEach(x => { x.classList.toggle('on', x === w); x.querySelector('.pin').setAttribute('aria-expanded', x === w); }); }
+  function open(w) {
     clearTimeout(hideT);
-    const go = () => { card.classList.remove('show'); wps.forEach(x => { x.classList.remove('on'); x.querySelector('.pin').setAttribute('aria-expanded', 'false'); }); cur = null; };
+    if (cur === w && st.o === 1) return;
+    cur = w; mark(w); fill(w); trav.classList.remove('go');
+    const a = anchor(w), [px, py] = dot(a.i), s0 = cur === w && st.o > 0 ? st.s : .15;
+    tween(260, t => { const e = out(t); render(px, py, a.off, a.up, s0 + (1 - s0) * e, Math.min(1, t * 2.2)); });
+  }
+  function close(now) {
+    clearTimeout(hideT);
+    const go = () => {
+      if (!cur) return;
+      const s0 = st.s, o0 = st.o, { px, py, off, up } = st; pinned = false; mark(null); const was = cur; cur = null;
+      tween(200, t => { const e = t * t; render(px, py, off, up, s0 + (.15 - s0) * e, o0 * (1 - t)); });
+      if (document.activeElement && was.contains(document.activeElement) && now === 'esc') document.activeElement.blur();
+    };
     now ? go() : (hideT = setTimeout(go, 220));
+  }
+  function travel(from, to) {
+    clearTimeout(hideT);
+    const a = anchor(from), i = a.i, j = wps.indexOf(to), L0 = LEN[i], L1 = LEN[j], r = tr.getBoundingClientRect();
+    cur = to; mark(to);
+    const b = (() => { const up = to.classList.contains('up'), lbl = to.querySelector('.lbl').getBoundingClientRect(), [, dy] = dot(j); return { up, below: lbl.bottom + 10 - dy, lblTop: lbl.top - 10 - dy }; })();
+    const ms = Math.min(700, 420 + 70 * Math.abs(j - i));
+    const ci = card.querySelector('.ci'); ci.style.opacity = .55;
+    trav.classList.add('go');
+    tween(ms, t => {
+      const e = ease(t), p = route.getPointAtLength(L0 + (L1 - L0) * e), px = r.left + p.x, py = r.top + p.y;
+      const endOff = b.up ? b.lblTop - ch : b.below, off = a.off + (endOff - a.off) * e;
+      trav.style.transform = `translate3d(${px}px, ${py}px, 0)`;
+      render(px, py, off, e < .5 ? a.up : b.up, 1, 1);
+    }, () => {
+      trav.classList.remove('go');
+      ci.style.transition = 'opacity .12s'; ci.style.opacity = 0;
+      setTimeout(() => {
+        fill(to); const c2 = card.querySelector('.ci'); c2.style.opacity = 0;
+        const n = anchor(to), [px, py] = dot(n.i); render(px, py, n.off, n.up, 1, 1);
+        requestAnimationFrame(() => { c2.style.transition = 'opacity .18s'; c2.style.opacity = 1; });
+      }, reduceMo.matches ? 0 : 120);
+    });
   }
   const fine = matchMedia('(hover: hover)').matches;
   wps.forEach(w => {
     const pin = w.querySelector('.pin');
-    if (fine) { pin.addEventListener('pointerenter', () => show(w)); pin.addEventListener('pointerleave', () => hide()); }
-    pin.addEventListener('focus', () => { focusT = performance.now(); show(w); });
-    pin.addEventListener('blur', e => { if (!card.contains(e.relatedTarget)) hide(); });
-    pin.addEventListener('click', e => { e.stopPropagation(); if (cur === w && card.classList.contains('show') && !fine && performance.now() - focusT > 400) hide(true); else show(w); });
+    if (fine) { pin.addEventListener('pointerenter', () => { if (!pinned) open(w); }); pin.addEventListener('pointerleave', () => { if (!pinned) close(); }); }
+    pin.addEventListener('focus', () => { focusT = performance.now(); if (!pinned) open(w); });
+    pin.addEventListener('blur', e => { if (!pinned && !card.contains(e.relatedTarget)) close(); });
+    pin.addEventListener('click', e => {
+      e.stopPropagation();
+      if (pinned && cur === w) { if (fine || performance.now() - focusT > 400) close(true); return; }
+      if (pinned && cur && cur !== w) { travel(cur, w); return; }
+      pinned = true; open(w);
+    });
   });
   card.addEventListener('pointerenter', () => clearTimeout(hideT));
-  card.addEventListener('pointerleave', () => hide());
-  card.addEventListener('focusout', e => { if (!card.contains(e.relatedTarget) && !(cur && cur.contains(e.relatedTarget))) hide(); });
-  document.addEventListener('click', e => { if (!e.target.closest('.card,.wp')) hide(true); });
-  addEventListener('keydown', e => { if (e.key === 'Escape') hide(true); });
-  addEventListener('scroll', () => { if (cur) place(cur); }, { passive: true });
-  addEventListener('resize', () => { layout(); if (cur) place(cur); });
+  card.addEventListener('pointerleave', () => { if (!pinned) close(); });
+  card.addEventListener('focusout', e => { if (!pinned && !card.contains(e.relatedTarget) && !(cur && cur.contains(e.relatedTarget))) close(); });
+  document.addEventListener('pointerdown', e => { if (!e.target.closest('.card,.wp')) close(true); });
+  addEventListener('keydown', e => { if (e.key === 'Escape') close('esc'); });
+  addEventListener('resize', () => { layout(); if (cur) { measure(); const a = anchor(cur), [px, py] = dot(a.i); render(px, py, a.off, a.up, 1, st.o); } });
 })();
 </script>
 </body>
