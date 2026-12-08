@@ -48,6 +48,8 @@
   .pal button[aria-pressed=true]::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 1px solid var(--fg); }
   @media (prefers-reduced-motion: reduce) { body, .pal button { transition: none; } }
   * { box-sizing: border-box; margin: 0; padding: 0; }
+  .tint { position: fixed; left: 0; right: 0; height: 12px; z-index: 60; pointer-events: none; color: transparent; -webkit-background-clip: text; background-clip: text; }
+  .tint-top { top: 0; background-color: var(--top); } .tint-bot { bottom: 0; background-color: var(--ground); }
   html, body, a, button, canvas, .pal, .wp { touch-action: manipulation; }
   html, body { min-height: 100%; }
   html.pcur, html.pcur * { cursor: none !important; }
@@ -190,6 +192,7 @@
 </style>
 </head>
 <body>
+<div class="tint tint-top" aria-hidden="true"></div><div class="tint tint-bot" aria-hidden="true"></div>
 <div class="scene" aria-hidden="true">
   <svg class="sc sc-redwood" viewBox="0 -100 1440 320" preserveAspectRatio="xMidYMax slice"><defs><linearGradient id="rwfade" gradientUnits="userSpaceOnUse" x1="0" y1="-100" x2="0" y2="-10"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff"/></linearGradient><mask id="rwmask" maskUnits="userSpaceOnUse" x="-20000" y="-100" width="40000" height="1400"><rect x="-20000" y="-100" width="40000" height="1400" fill="url(#rwfade)"/></mask></defs><g mask="url(#rwmask)"><g class="far"></g><g class="near"></g></g></svg>
   <svg class="sc sc-coast" viewBox="0 0 1440 220" preserveAspectRatio="xMidYMax slice">
