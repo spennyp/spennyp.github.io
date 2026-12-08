@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-pal="sunset">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -7,7 +7,7 @@
 <meta name="description" content="I use computers to solve problems. Building the open credit network at Morpho; previously Paperclip Labs, Tesla, and Nvidia.">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#dbe6ee">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#121726">
-<script>try { const p = localStorage.getItem('pal'); if (p === '') document.documentElement.removeAttribute('data-pal'); else if (p === 'greenery' || p === 'coast') document.documentElement.dataset.pal = p; } catch (e) {}</script>
+<script>(() => { let p = 'system'; try { p = localStorage.getItem('theme') || p; } catch (e) {} if (!/^(light|dark)$/.test(p)) p = 'system'; const r = document.documentElement, t = p === 'system' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : p; r.dataset.pref = p; r.dataset.theme = t; if (p !== 'system') document.querySelectorAll('meta[name=theme-color]').forEach(m => m.content = t === 'dark' ? '#121726' : '#dbe6ee'); })();</script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="canonical" href="https://spencerperkins.me/">
 <meta property="og:type" content="website">
@@ -28,34 +28,22 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-  :root { --bg: #f4efe4; --fg: #1b2a21; --muted: #636a5d; --line: #1f3d2b; --moss: #4f6d3e; --accent: #8f4327; --rule: #ddd4c3; color-scheme: light; }
-  @media (prefers-color-scheme: dark) { :root:not([data-pal]) { --bg: #0e1511; --fg: #e7e4d8; --muted: #959d90; --line: #a6c49f; --moss: #8aab74; --accent: #d9946a; --rule: #26342d; color-scheme: dark; } }
-  [data-pal=coast] { --bg: #efe5cf; --fg: #163035; --muted: #5d6763; --line: #23686c; --moss: #1f6a68; --accent: #87511b; --rule: #dbcfb3; color-scheme: light; }
-  [data-pal=sunset] { --bg: #151a2b; --fg: #f4e7d1; --muted: #d4c7cb; --line: #f2c27c; --moss: #f0a57a; --accent: #ffb38a; --rule: #2f2f45; color-scheme: dark; }
-  :root { --top: var(--bg); --ground: var(--bg); }
-  [data-pal=sunset] { --top: #121726; --ground: #171624; }
-  [data-pal=coast] { --ground: color-mix(in srgb, #d9c49a 55%, color-mix(in srgb, var(--line) 12%, var(--bg))); }
-  @media (prefers-color-scheme: dark) { [data-pal=coast] { --ground: color-mix(in srgb, #d9c49a 16%, color-mix(in srgb, var(--line) 12%, var(--bg))); } }
+  :root { --bg: #151a2b; --fg: #f4e7d1; --muted: #d4c7cb; --line: #f2c27c; --moss: #f0a57a; --accent: #ffb38a; --rule: #2f2f45; color-scheme: dark; }
+  :root { --top: #121726; --ground: #171624; }
   :root { --svh: 100svh; --lvh: 100lvh; }
   html { background: var(--top) linear-gradient(var(--top) 0 50lvh, var(--ground) 50lvh) 0 0 / 100% 100000px no-repeat; }
-  :root { --sky: linear-gradient(var(--bg), var(--bg)); }
-  [data-pal=sunset] { --sky: linear-gradient(180deg, #121726 0%, #1b1d33 45%, #3b2840 68%, #8e4a3e 84%, #d98a4e 94%, #edb86a 100%); }
-  [data-pal=sunset] body { background: var(--sky) fixed; }
-  [data-pal=sunset] body::before { content: ""; position: fixed; left: 0; right: 0; bottom: 0; height: 24vh; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 240' preserveAspectRatio='none'%3E%3Cpath fill='%232a2338' d='M0 150 L120 95 L210 130 L330 60 L450 120 L560 85 L690 140 L820 70 L930 115 L1050 50 L1180 120 L1290 90 L1440 130 V240 H0Z'/%3E%3Cpath fill='%23171624' d='M0 190 L150 140 L260 175 L400 120 L520 170 L640 150 L780 185 L900 135 L1030 180 L1160 140 L1300 175 L1440 155 V240 H0Z'/%3E%3C/svg%3E") 0 100% / 100% 100% no-repeat; }
+  :root { --sky: linear-gradient(180deg, #121726 0%, #1b1d33 45%, #3b2840 68%, #8e4a3e 84%, #d98a4e 94%, #edb86a 100%); }
   body { transition: background-color .6s, color .6s; }
-  .pal { position: fixed; top: calc(1.1rem + env(safe-area-inset-top)); right: calc(1.2rem + env(safe-area-inset-right)); z-index: 40; display: flex; gap: .5rem; align-items: center; font-size: .74rem; color: var(--muted); }
-  .pal .name { text-align: right; transition: opacity .2s; }
-  .pal button { width: 1.05rem; height: 1.05rem; padding: 0; border-radius: 50%; border: 1px solid var(--rule); cursor: pointer; background: linear-gradient(135deg, var(--a) 50%, var(--b) 50%); transition: transform .25s cubic-bezier(.3,1.6,.5,1); position: relative; }
-  .pal button:hover, .pal button:focus-visible { transform: scale(1.25); outline: none; }
-  .pal button[aria-pressed=true]::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 1px solid var(--fg); }
-  @media (prefers-reduced-motion: reduce) { body, .pal button { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { body { transition: none; } }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   .tint { position: fixed; left: 0; right: 0; height: 12px; z-index: 60; pointer-events: none; color: transparent; -webkit-background-clip: text; background-clip: text; }
   .tint-top { top: 0; background-color: var(--top); } .tint-bot { bottom: 0; background-color: var(--ground); }
-  html, body, a, button, canvas, .pal, .wp { touch-action: manipulation; }
+  html, body, a, button, canvas, .wp, .thm { touch-action: manipulation; }
   html, body { min-height: 100%; }
+  html { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  img, svg { -webkit-user-drag: none; }
   html.pcur, html.pcur * { cursor: none !important; }
-  body { position: relative; background: var(--bg); color: var(--fg); font: 400 17px/1.55 Manrope, system-ui, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+  body { position: relative; background: var(--sky) fixed var(--bg); color: var(--fg); font: 400 17px/1.55 Manrope, system-ui, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
   #c { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1;
     -webkit-mask-image: radial-gradient(var(--mw, 40rem) var(--mh, 20rem) at var(--mx, 50%) var(--my, 50%), rgba(0,0,0,.14) 62%, #000 100%);
     mask-image: radial-gradient(var(--mw, 40rem) var(--mh, 20rem) at var(--mx, 50%) var(--my, 50%), rgba(0,0,0,.14) 62%, #000 100%); }
@@ -73,7 +61,7 @@
   nav a.ic .em { position: absolute; top: 100%; left: 50%; transform: translate(-50%, -2px); white-space: nowrap; font-size: .74rem; color: var(--muted); opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
   nav a.ic:not(.on):hover .em, nav a.ic:not(.on):focus-visible .em { opacity: 1; transform: translate(-50%, 2px); }
   .mailpop { min-width: 0; }
-  .mailpop .addr { display: block; font-weight: 700; font-size: .86rem; user-select: text; -webkit-user-select: text; }
+  .mailpop .addr { display: block; font-weight: 700; font-size: .86rem; user-select: text; -webkit-user-select: text; -webkit-touch-callout: default; }
   .mailpop .acts { display: flex; gap: .4rem; margin-top: .45rem; }
   .mailpop .acts > * { font: 700 .76rem/1 Manrope, system-ui, sans-serif; color: var(--bg); background: color-mix(in srgb, var(--bg) 14%, transparent); border: 1px solid color-mix(in srgb, var(--bg) 35%, transparent); border-radius: 999px; padding: .42rem .8rem; cursor: pointer; text-decoration: none; touch-action: manipulation; }
   .mailpop .acts > *:hover, .mailpop .acts > *:focus-visible { background: color-mix(in srgb, var(--bg) 26%, transparent); outline: none; }
@@ -110,7 +98,7 @@
   .card { position: fixed; z-index: 30; left: 0; top: 0; width: max-content; min-width: 10rem; max-width: min(16rem, calc(100vw - 24px)); text-align: left; font-size: .8rem; line-height: 1.4; color: var(--bg); background: var(--fg); padding: .5rem .7rem .55rem; border-radius: .6rem; box-shadow: 0 6px 24px rgba(0,0,0,.18); opacity: 0; visibility: hidden; will-change: transform, opacity; text-shadow: none; }
   .card::after { content: ""; position: absolute; left: 0; width: 10px; height: 10px; background: inherit; transform: translateX(calc(var(--ax, 50%) - 50%)) rotate(45deg); border-radius: 2px; }
   .traveler { position: fixed; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px 3px color-mix(in srgb, var(--accent) 55%, transparent); opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 31; will-change: transform; }
-  .traveler.go { opacity: 1; }
+  .traveler.go { opacity: 1; transition-duration: .05s; }
   .card.below::after { top: -4px; } .card.above::after { bottom: -4px; }
   .card::before { content: ""; position: absolute; left: 0; right: 0; height: 14px; }
   .card.below::before { top: -14px; } .card.above::before { bottom: -14px; }
@@ -120,62 +108,42 @@
   .card .hd { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
   .card .when { opacity: .7; font-size: .76rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .card p { margin-top: .1rem; opacity: .92; }
-  [data-pal=sunset] body::before { display: none; }
   .scene { position: fixed; left: 0; right: 0; bottom: 0; height: min(22vh, 220px); z-index: 0; pointer-events: none; }
-  .sc { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1.1s ease; overflow: visible; }
-  :root:not([data-pal]) .sc-redwood, [data-pal=coast] .sc-coast, [data-pal=sunset] .sc-sunset { opacity: 1; }
-  .sc-redwood { color: var(--line); }
-  .sc-redwood .far { fill: currentColor; opacity: .07; }
-  .sc-redwood .near { fill: currentColor; opacity: .13; transform-origin: 50% 100%; animation: sway 9s ease-in-out infinite alternate; }
-  @keyframes sway { from { transform: skewX(-.5deg); } to { transform: skewX(.5deg); } }
-  .sc-coast .sea { fill: var(--line); opacity: .12; }
-  .sc-coast .waves path { fill: none; stroke: var(--line); stroke-width: 1.4; stroke-linecap: round; }
-  .sc-coast .w1 { opacity: .35; animation: lap 7s ease-in-out infinite; }
-  .sc-coast .w2 { opacity: .2; animation: lap 9s ease-in-out -3s infinite reverse; }
-  @keyframes lap { 0%,100% { transform: translate(0, 0); } 50% { transform: translate(-60px, 6px); } }
-  .sc-coast .sand { fill: var(--ground); }
-  .sc-sunset .sun { fill: #f6c27a; opacity: .8; filter: blur(2px); animation: set 40s ease-in-out infinite alternate; }
-  @keyframes set { from { transform: translateY(-8px); } to { transform: translateY(26px); } }
+  .sc { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .sc-sunset .sun, .sc-sunset .glow { animation: set 60s cubic-bezier(.3, 0, .4, 1) forwards; }
+  .sc-sunset .sun { fill: #ef7a3c; }
+  .sc-sunset .g0 { stop-color: #ff8a48; stop-opacity: .6; } .sc-sunset .g1 { stop-color: #ff8a48; stop-opacity: 0; }
+  @keyframes set { from { transform: translateY(-6px); } to { transform: translateY(16px); } }
+  @keyframes rise { from { transform: translateY(-12px); } to { transform: translateY(-36px); } }
   .sc-sunset .ridge1 { fill: #2a2338; } .sc-sunset .ridge2 { fill: #171624; }
   .sc .stars circle { fill: #ece3cb; opacity: 0; }
   @keyframes twinkle { 50% { opacity: .7; } }
-  @media (prefers-color-scheme: dark) { :root:not([data-pal]) .sc-redwood .far { opacity: .1; } :root:not([data-pal]) .sc-redwood .near { opacity: .17; } }
-  @media (max-width: 700px) { body { position: relative; } .scene { position: absolute; height: 150px; } main { padding-bottom: 170px !important; } .pal .name { display: none; } }
+  @media (max-width: 700px) { body { position: relative; } .scene { position: absolute; height: 150px; } main { padding-bottom: 170px !important; } }
   @media (prefers-reduced-motion: reduce) { .sc, .sc * { animation: none !important; transition: none !important; } }
-  :root:not([data-pal]) { --moss: #37522a; --muted: #4d5448; }
-  @media (prefers-color-scheme: dark) { :root:not([data-pal]) { --moss: #8aab74; --muted: #a6aea1; } }
-  [data-pal=coast] { --moss: #175755; --muted: #4f5955; }
-  [data-pal=greenery] { --bg: #eef1e4; --fg: #1a2818; --muted: #485243; --line: #2f5a2c; --moss: #365f2e; --accent: #7d4f16; --rule: #d3dac4; color-scheme: light; }
-  @media (prefers-color-scheme: dark) {
-    [data-pal=coast] { --bg: #0e2125; --fg: #ece4cf; --muted: #a9b9b5; --line: #74b5ae; --moss: #8acbc1; --accent: #e6ae72; --rule: #1f383d; color-scheme: dark; }
-    [data-pal=greenery] { --bg: #0f190f; --fg: #e5ebd9; --muted: #a2b09a; --line: #93c483; --moss: #a6d293; --accent: #e5b870; --rule: #213020; color-scheme: dark; }
-  }
-  .sc-greenery { color: var(--line); }
-  [data-pal=greenery] .sc-greenery { opacity: 1; }
-  [data-pal=sunset] .sc .stars circle { animation: twinkle 4s ease-in-out infinite; }
-  @media (prefers-color-scheme: light) {
-    [data-pal=sunset] { --bg: #f7ece4; --fg: #2a2232; --muted: #5d5263; --line: #7a4a68; --moss: #7d3b4f; --accent: #b4532f; --rule: #e6d3cc; color-scheme: light; --top: #dbe6ee; --ground: #a3a2bb; }
-    [data-pal=sunset] { --sky: linear-gradient(180deg, #dbe6ee 0%, #ebeee9 30%, #f7ece4 52%, #f8dfd2 72%, #f2c4b6 86%, #eaa995 100%); }
-    [data-pal=sunset] .sc-sunset .sun { fill: #ffcf8a; opacity: .95; filter: blur(3px); animation: none; transform: translate(-20px, -64px); }
-    [data-pal=sunset] .sc-sunset .ridge1 { fill: #c8bfd4; } [data-pal=sunset] .sc-sunset .ridge2 { fill: #a3a2bb; }
-    [data-pal=sunset] .sc .stars circle { animation: none; opacity: 0; }
-  }
-  .sc-greenery .back { fill: var(--moss); opacity: .16; }
-  .sc-greenery .front { fill: var(--line); opacity: .28; }
-  .sc-greenery .sw { transform-box: fill-box; transform-origin: 50% 100%; animation: leafsway var(--t, 7s) ease-in-out var(--dl, 0s) infinite alternate; }
-  @keyframes leafsway { from { transform: rotate(-1.6deg); } to { transform: rotate(1.6deg); } }
-  @media (prefers-color-scheme: dark) { [data-pal=greenery] .sc-greenery .back { opacity: .22; } [data-pal=greenery] .sc-greenery .front { opacity: .36; } }
+  .sc .stars circle { animation: twinkle 4s ease-in-out infinite; }
+  :root[data-theme=light] { --bg: #f7ece4; --fg: #2a2232; --muted: #5d5263; --line: #7a4a68; --moss: #7d3b4f; --accent: #b4532f; --rule: #e6d3cc; color-scheme: light; --top: #dbe6ee; --ground: #a3a2bb;
+    --sky: linear-gradient(180deg, #dbe6ee 0%, #ebeee9 30%, #f7ece4 52%, #f8dfd2 72%, #f2c4b6 86%, #eaa995 100%); }
+  [data-theme=light] .sc-sunset .sun { fill: #ffbb6b; animation-name: rise; }
+  [data-theme=light] .sc-sunset .g0 { stop-color: #ffd08a; stop-opacity: .75; } [data-theme=light] .sc-sunset .g1 { stop-color: #ffd08a; }
+  [data-theme=light] .sc-sunset .glow { animation-name: rise; }
+  [data-theme=light] .sc-sunset .ridge1 { fill: #c8bfd4; } [data-theme=light] .sc-sunset .ridge2 { fill: #a3a2bb; }
+  [data-theme=light] .sc .stars circle { animation: none; opacity: 0; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .45s; animation-timing-function: ease; }
+  .thm { position: fixed; top: calc(14px + env(safe-area-inset-top)); right: calc(10px + env(safe-area-inset-right)); z-index: 55; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; color: var(--muted); cursor: pointer; transition: color .2s, background-color .2s; }
+  .thm:hover, .thm:focus-visible { color: var(--fg); background: color-mix(in srgb, var(--fg) 8%, transparent); outline: none; }
+  .thm:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
+  .thm svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .thm svg:not(.on) { display: none; }
+  .thm .tl { position: absolute; right: 100%; top: 50%; transform: translate(-4px, -50%); white-space: nowrap; font-size: .74rem; font-weight: 600; color: var(--muted); opacity: 0; pointer-events: none; transition: opacity .15s; }
+  .thm:hover .tl, .thm:focus-visible .tl { opacity: 1; }
+  @media (hover: none) { .thm:hover .tl { opacity: 0; } }
+  .pluckhint { position: fixed; left: 0; top: 0; z-index: 56; pointer-events: none; font-size: .72rem; font-weight: 600; letter-spacing: .01em; color: var(--muted); white-space: nowrap; opacity: 0; transition: opacity .18s; }
+  .pluckhint.on { opacity: .9; }
 
-  .sc-redwood { overflow: visible; top: auto; height: calc(100% * 320 / 220); clip-path: inset(-100vh 0 -100vh 0); }
-  .sc-redwood .far, .sc-redwood .near { fill: none; opacity: 1; }
-  .sc-redwood .tr { fill: #8a4a33; } .sc-redwood .fo { fill: var(--line); }
-  .sc-redwood .far .tr { opacity: .14; } .sc-redwood .far .fo { opacity: .08; }
-  .sc-redwood .near .tr { opacity: .3; } .sc-redwood .near .fo { opacity: .2; }
-  @media (prefers-color-scheme: dark) { :root:not([data-pal]) .sc-redwood .far, :root:not([data-pal]) .sc-redwood .near { opacity: 1; } :root:not([data-pal]) .sc-redwood .tr { fill: #b0654a; } :root:not([data-pal]) .sc-redwood .near .tr { opacity: .5; } :root:not([data-pal]) .sc-redwood .near .fo { opacity: .3; } :root:not([data-pal]) .sc-redwood .far .tr { opacity: .22; } :root:not([data-pal]) .sc-redwood .far .fo { opacity: .14; } }
   @media (max-width: 700px) {
     html, body { height: 100%; height: var(--lvh); }
     html { overflow: hidden; background: var(--sky) 0 0 / 100% var(--lvh) no-repeat, linear-gradient(var(--ground), var(--ground)) 0 var(--lvh) / 100% 100000px no-repeat, var(--top); }
-    body, [data-pal=sunset] body { overflow: visible; background: transparent; }
+    body { overflow: visible; background: transparent; }
     body { font-size: 15px; }
     .scene { position: absolute; bottom: auto; top: calc(var(--svh) - clamp(56px, 10svh, 96px)); height: clamp(56px, 10svh, 96px); }
     main { height: var(--svh); min-height: 0; justify-content: center; width: calc(100% - 2rem); padding: calc(2.6rem + env(safe-area-inset-top)) 0 calc(clamp(56px, 10svh, 96px) + .5rem + env(safe-area-inset-bottom)) !important; }
@@ -189,7 +157,7 @@
   @media (max-height: 520px) {
     html, body { height: 100%; height: var(--lvh); }
     html { overflow: hidden; background: var(--sky) 0 0 / 100% var(--lvh) no-repeat, linear-gradient(var(--ground), var(--ground)) 0 var(--lvh) / 100% 100000px no-repeat, var(--top); }
-    body, [data-pal=sunset] body { overflow: visible; background: transparent; }
+    body { overflow: visible; background: transparent; }
     .scene { position: absolute; bottom: auto; top: calc(var(--svh) - 48px); height: 48px; }
     main { height: var(--svh); min-height: 0; justify-content: center; padding: calc(1rem + env(safe-area-inset-top)) env(safe-area-inset-right) calc(56px + env(safe-area-inset-bottom)) env(safe-area-inset-left) !important; }
     h1 { font-size: 1.9rem; }
@@ -204,26 +172,21 @@
 <body>
 <div class="tint tint-top" aria-hidden="true"></div><div class="tint tint-bot" aria-hidden="true"></div>
 <div class="scene" aria-hidden="true">
-  <svg class="sc sc-redwood" viewBox="0 -100 1440 320" preserveAspectRatio="xMidYMax slice"><defs><linearGradient id="rwfade" gradientUnits="userSpaceOnUse" x1="0" y1="-100" x2="0" y2="-10"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff"/></linearGradient><mask id="rwmask" maskUnits="userSpaceOnUse" x="-20000" y="-100" width="40000" height="1400"><rect x="-20000" y="-100" width="40000" height="1400" fill="url(#rwfade)"/></mask></defs><g mask="url(#rwmask)"><g class="far"></g><g class="near"></g></g></svg>
-  <svg class="sc sc-coast" viewBox="0 0 1440 220" preserveAspectRatio="xMidYMax slice">
-    <path class="sea" d="M0 110 H1440 V1220 H0Z"/>
-    <g class="waves"><path class="w1"/><path class="w2"/></g>
-    <path class="sand" d="M0 175 C240 160 420 168 640 172 S1100 158 1440 166 V1220 H0Z"/>
-  </svg>
   <svg class="sc sc-sunset" viewBox="0 0 1440 220" preserveAspectRatio="xMidYMax slice">
-    <circle class="sun" cx="980" cy="140" r="46"/>
+    <defs><radialGradient id="sunglow"><stop class="g0" offset=".3"/><stop class="g1" offset="1"/></radialGradient></defs>
+    <circle class="glow" cx="690" cy="150" r="150" fill="url(#sunglow)"/>
+    <circle class="sun" cx="690" cy="150" r="50"/>
     <path class="ridge1" d="M0 150 L120 95 L210 130 L330 60 L450 120 L560 85 L690 140 L820 70 L930 115 L1050 50 L1180 120 L1290 90 L1440 130 V1220 H0Z"/>
     <path class="ridge2" d="M0 190 L150 140 L260 175 L400 120 L520 170 L640 150 L780 185 L900 135 L1030 180 L1160 140 L1300 175 L1440 155 V1220 H0Z"/>
     <g class="stars"></g>
   </svg>
 </div>
 <canvas id="c" aria-hidden="true"></canvas>
-<div class="pal" role="group" aria-label="Choose your own adventure"><span class="name" id="palname">sunset</span>
-  <button data-p="sunset" style="--a:#1b1d33;--b:#e39a55" aria-label="Sunset" aria-pressed="true"></button>
-  <button data-p="" style="--a:#f4efe4;--b:#1f3d2b" aria-label="Redwood"></button>
-  <button data-p="greenery" style="--a:#eef1e4;--b:#3e6b35" aria-label="Greenery"></button>
-  <button data-p="coast" style="--a:#efe5cf;--b:#23686c" aria-label="Coast"></button>
-</div>
+<button class="thm" type="button" aria-label="Theme: system"><span class="tl" aria-hidden="true">System</span>
+  <svg data-p="system" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M9 20h6M12 16.5V20"/></svg>
+  <svg data-p="light" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
+  <svg data-p="dark" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>
+</button>
 <main id="m">
   <h1 class="fade"><span class="hi">Hi, I’m</span> Spencer Perkins.</h1>
   <p class="tag fade">I use computers to solve problems.</p>
@@ -312,7 +275,7 @@ function Harmonograph(opts) {
   self.finish = () => { steps = 1e9; };
   size();
   addEventListener('resize', () => { const w = W; size(); if (Math.abs(w - W) > 40 || !opts.keepOnResize) self.start(); });
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => self.start());
+  document.addEventListener('themechange', () => { self.start(); self.finish(); });
   return self;
 }
 /* A tiny pendulum hangs off the cursor and swings as you move. */
@@ -324,37 +287,42 @@ function pendulumCursor(getColor) {
   document.body.appendChild(cv);
   document.documentElement.classList.add('pcur');
   const ctx = cv.getContext('2d', { desynchronized: true });
-  const L = 26, G = 2400, K = 900, C = 2.4, STEP = 1 / 240, TRAIL = 24;
+  const L = 26, G = 1500, K = 900, C = 12, STEP = 1 / 240, TRAIL = 10, CAP = 25 * Math.PI / 180;
   let W, H, ox = 0, oy = 0, dpr, color = getColor(), raf = 0, last = 0, acc = 0, idle = 0;
-  let tx = -99, ty = -99, px = -99, py = -99, ppx = -99, ppy = -99, seen = false, hot = 0, hotT = 0, down = 0;
+  let avx = 0, avy = 0, tx = -99, ty = -99, px = -99, py = -99, ppx = -99, ppy = -99, seen = false, hot = 0, hotT = 0, down = 0;
   let bx = -99, by = -99 + L, vx = 0, vy = 0, obx = bx, oby = by, dirty = null;
   const trail = [];
   function size() { dpr = Math.min(devicePixelRatio || 1, 2); const r = cv.getBoundingClientRect(); W = r.width; H = r.height; ox = r.left; oy = r.top; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0); dirty = null; }
   const recolor = () => { color = getColor(); wake(); };
   size(); addEventListener('resize', () => { size(); wake(); });
-  new MutationObserver(recolor).observe(document.documentElement, { attributes: true, attributeFilter: ['data-pal'] });
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', recolor);
+  document.addEventListener('themechange', recolor);
   addEventListener('pointermove', e => {
     tx = e.clientX - ox; ty = e.clientY - oy; hotT = e.target.closest('a,button,[data-hot]') ? 1 : 0;
     if (!seen) { seen = true; px = ppx = tx; py = ppy = ty; bx = obx = tx; by = oby = ty + L; vx = vy = 0; trail.length = 0; }
     wake();
   }, { passive: true });
-  addEventListener('pointerdown', () => { down = 1; vx += (Math.random() < .5 ? -1 : 1) * 260; wake(); });
+  addEventListener('pointerdown', () => { down = 1; vx += (Math.random() < .5 ? -1 : 1) * 110; wake(); });
   addEventListener('pointerup', () => { down = 0; wake(); });
   document.addEventListener('mouseleave', () => { seen = false; wake(); });
   function wake() { idle = 0; if (!raf) { last = 0; raf = requestAnimationFrame(frame); } }
   function step(h, sx, sy) {
     const dx = bx - sx, dy = by - sy, d = Math.hypot(dx, dy) || 1e-6, f = -K * (d - L) / d;
-    vx += (f * dx - C * vx) * h; vy += (f * dy + G - C * vy) * h;
-    vx *= 1 - 0.9 * h; vy *= 1 - 0.9 * h;
+    vx += (f * dx - C * (vx - avx)) * h; vy += (f * dy + G - C * (vy - avy)) * h;
     bx += vx * h; by += vy * h;
-    const nx = bx - sx, ny = by - sy, nd = Math.hypot(nx, ny) || 1e-6;
-    if (Math.abs(nd - L) > L * .25) { const s = L / nd; bx = sx + nx * s; by = sy + ny * s; }
+    let nx = bx - sx, ny = by - sy, nd = Math.hypot(nx, ny) || 1e-6;
+    if (Math.abs(nd - L) > L * .25) { const s = L / nd; nx *= s; ny *= s; nd = L; bx = sx + nx; by = sy + ny; }
+    const a = Math.atan2(nx, ny);
+    if (Math.abs(a) > CAP) {
+      const c = Math.sign(a) * CAP; bx = sx + Math.sin(c) * nd; by = sy + Math.cos(c) * nd;
+      const tx_ = Math.cos(c), ty_ = -Math.sin(c), rv = (vx - avx) * tx_ + (vy - avy) * ty_;
+      if (rv * Math.sign(a) > 0) { vx -= rv * tx_; vy -= rv * ty_; }
+    }
   }
   function frame(now) {
     raf = 0;
     const dt = last ? Math.min((now - last) / 1000, 0.1) : STEP; last = now;
     ppx = px; ppy = py; px = tx; py = ty;
+    const k = Math.min(1, dt * 30); avx += ((px - ppx) / dt - avx) * k; avy += ((py - ppy) / dt - avy) * k;
     acc += dt; let n = Math.floor(acc / STEP); acc -= n * STEP; n = Math.min(n, 48);
     for (let i = 1; i <= n; i++) { obx = bx; oby = by; const t = i / n; step(STEP, ppx + (px - ppx) * t, ppy + (py - ppy) * t); }
     const a = acc / STEP, rx = obx + (bx - obx) * a, ry = oby + (by - oby) * a;
@@ -388,61 +356,64 @@ function pendulumCursor(getColor) {
   }
   wake();
 }
-function syncTheme() {
-  const c = getComputedStyle(document.documentElement).getPropertyValue('--top').trim();
-  if (c) document.querySelectorAll('meta[name=theme-color]').forEach(m => m.setAttribute('content', c));
-}
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', syncTheme);
-function palettePicker(onChange) {
-  const root = document.documentElement, name = document.getElementById('palname'), btns = [...document.querySelectorAll('.pal button')];
-  let cur = 'sunset';
-  function show(b) {
-    if (b.dataset.p) root.dataset.pal = b.dataset.p; else delete root.dataset.pal;
-    btns.forEach(x => x.setAttribute('aria-pressed', x === b));
-    cur = name.textContent = b.dataset.p === 'sunset' && !matchMedia('(prefers-color-scheme: dark)').matches ? 'sunrise' : b.getAttribute('aria-label').toLowerCase();
-    syncTheme();
-  }
-  function set(b, quiet) {
-    show(b);
-    try { localStorage.setItem('pal', b.dataset.p); } catch (e) {}
-    if (!quiet && onChange) onChange();
-  }
-  btns.forEach(b => b.addEventListener('click', e => { e.stopPropagation(); set(b); }));
-  const box = document.querySelector('.pal');
-  box.addEventListener('pointerenter', () => { name.textContent = 'choose your own adventure'; });
-  box.addEventListener('pointerleave', () => { name.textContent = cur; });
-  let saved = null; try { saved = localStorage.getItem('pal'); } catch (e) {}
-  show(btns.find(x => x.dataset.p === saved) || btns.find(x => x.dataset.p === 'sunset'));
-}
 (() => {
   let seed = 7; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const ns = 'http://www.w3.org/2000/svg';
   const wave = (y, a, k) => { let d = `M-120 ${y}`; for (let x = -120; x <= 1560; x += 60) d += ` Q${x + 30} ${y + (x / 60 % 2 ? a : -a) * k} ${x + 60} ${y}`; return d; };
-  document.querySelector('.sc-coast .w1').setAttribute('d', wave(168, 5, 1));
-  document.querySelector('.sc-coast .w2').setAttribute('d', wave(150, 4, 1));
   const st = document.querySelector('.sc-sunset .stars');
   for (let i = 0; i < 26; i++) { const c = document.createElementNS(ns, 'circle'); c.setAttribute('cx', (r() * 1440).toFixed(0)); c.setAttribute('cy', (r() * 70 - 120).toFixed(0)); c.setAttribute('r', (0.8 + r()).toFixed(1)); c.style.animationDelay = (-r() * 4).toFixed(2) + 's'; st.appendChild(c); }
+})();
+(() => {
+  const root = document.documentElement, btn = document.querySelector('.thm'), tl = btn.querySelector('.tl'), mq = matchMedia('(prefers-color-scheme: dark)');
+  const next = { system: 'light', light: 'dark', dark: 'system' }, name = { system: 'System', light: 'Sunrise', dark: 'Sunset' };
+  function apply(p) {
+    const t = p === 'system' ? (mq.matches ? 'dark' : 'light') : p, changed = root.dataset.theme !== t;
+    root.dataset.pref = p; root.dataset.theme = t;
+    document.querySelectorAll('meta[name=theme-color]').forEach(m => m.content = t === 'dark' ? '#121726' : '#dbe6ee');
+    btn.querySelectorAll('svg').forEach(x => x.classList.toggle('on', x.dataset.p === p));
+    tl.textContent = name[p]; btn.setAttribute('aria-label', `Theme: ${name[p].toLowerCase()}${p === 'system' ? '' : p === 'light' ? ' (light)' : ' (dark)'}. Switch to ${name[next[p]].toLowerCase()}`);
+    if (changed) document.dispatchEvent(new Event('themechange'));
+  }
+  function set(p) {
+    try { localStorage.setItem('theme', p); } catch (e) {}
+    const t = p === 'system' ? (mq.matches ? 'dark' : 'light') : p;
+    if (t !== root.dataset.theme && document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(() => apply(p));
+    else apply(p);
+  }
+  btn.addEventListener('click', e => { e.stopPropagation(); set(next[root.dataset.pref] || 'light'); });
+  mq.addEventListener('change', () => { if (root.dataset.pref === 'system') set('system'); });
+  apply(root.dataset.pref || 'system');
+  document.querySelectorAll('img, svg').forEach(x => x.setAttribute('draggable', 'false'));
 })();
 /* Drag (or click) on the background to pluck the pendulum from that point. */
 function pluck(h, geo, opts = {}) {
   const pc = document.createElement('canvas'); pc.setAttribute('aria-hidden', 'true');
   pc.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:' + (opts.z || 1);
   document.body.appendChild(pc);
-  const px = pc.getContext('2d'), skip = opts.skip || 'a,button,input,.pal,main p,main li,main h1,nav,.trail';
+  const px = pc.getContext('2d'), skip = opts.skip || 'a,button,input,main p,main li,main h1,nav,.trail';
   const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
   let W, H, ox = 0, oy = 0, drag = null, snap = null;
   function size() { const d = Math.min(devicePixelRatio || 1, 2), r = pc.getBoundingClientRect(); W = r.width; H = r.height; ox = r.left; oy = r.top; pc.width = Math.round(W * d); pc.height = Math.round(H * d); px.setTransform(pc.width / W, 0, 0, pc.height / H, 0, 0); }
   size(); addEventListener('resize', size);
-  addEventListener('pointerdown', e => { if (e.button || e.target.closest(skip)) return; drag = [e.clientX - ox, e.clientY - oy]; });
-  addEventListener('pointermove', e => { if (drag) drag = [e.clientX - ox, e.clientY - oy]; });
+  const hint = document.createElement('div'); hint.className = 'pluckhint'; hint.setAttribute('aria-hidden', 'true'); hint.textContent = 'release to pluck'; document.body.appendChild(hint);
+  let hintT = 0, hinted = false, touch = false, seen = 0; try { seen = +sessionStorage.getItem('plucks') || 0; } catch (e) {}
+  const moveHint = e => { hint.style.transform = touch ? `translate(${e.clientX}px, ${e.clientY - 56}px) translateX(-50%)` : `translate(${e.clientX + 16}px, ${e.clientY + 14}px)`; };
+  const endHint = () => { clearTimeout(hintT); if (hinted) { hinted = false; hint.classList.remove('on'); try { sessionStorage.setItem('plucks', ++seen); } catch (e) {} } };
+  addEventListener('pointerdown', e => {
+    if (e.button || e.target.closest(skip)) return;
+    e.preventDefault(); drag = [e.clientX - ox, e.clientY - oy];
+    if (seen < 2) { touch = e.pointerType === 'touch'; moveHint(e); clearTimeout(hintT); hintT = setTimeout(() => { if (drag) { hinted = true; hint.classList.add('on'); } }, 150); }
+  });
+  addEventListener('pointermove', e => { if (drag) { drag = [e.clientX - ox, e.clientY - oy]; moveHint(e); } });
   addEventListener('pointerup', () => {
+    endHint();
     if (!drag) return;
     const [cx, cy, s] = geo(W, H), dx = drag[0] - cx, dy = drag[1] - cy;
     const f = opts.force ? opts.force() : {};
     h.start(Object.assign({}, f, { phase: Math.atan2(dy, dx), amp: Math.max(0.25, Math.min(1.2, Math.hypot(dx, dy) / s)) }));
     snap = { x: drag[0], y: drag[1], t: performance.now() }; drag = null;
   });
-  addEventListener('pointercancel', () => { drag = null; });
+  addEventListener('pointercancel', () => { drag = null; endHint(); });
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   (function draw(now) {
     px.clearRect(0, 0, W, H);
@@ -459,81 +430,6 @@ function pluck(h, geo, opts = {}) {
     requestAnimationFrame(draw);
   })(performance.now());
 }
-(() => {
-  let seed = 5; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const ns = 'http://www.w3.org/2000/svg', f1 = n => n.toFixed(1);
-  const svg = document.createElementNS(ns, 'svg');
-  svg.setAttribute('class', 'sc sc-greenery'); svg.setAttribute('viewBox', '0 0 1440 220'); svg.setAttribute('preserveAspectRatio', 'xMidYMax slice');
-  const back = document.createElementNS(ns, 'g'), front = document.createElementNS(ns, 'g');
-  back.setAttribute('class', 'back'); front.setAttribute('class', 'front'); svg.append(back, front);
-  const stems = { back: '', front: '' };
-  const stem = (g, x0, x1) => { stems[g === back ? 'back' : 'front'] += `M${f1(x0)} 1220L${f1(x0)} 219L${f1(x1)} 219L${f1(x1)} 1220Z`; };
-  const blade = (x, h, lean, w, g) => (g && stem(g, x - w, x + w), `M${f1(x - w)} 220Q${f1(x + lean * .3)} ${f1(220 - h * .6)} ${f1(x + lean)} ${f1(220 - h)}Q${f1(x + lean * .25 + w)} ${f1(220 - h * .55)} ${f1(x + w)} 220Z`);
-  const leaf = (x, y, len, ang, w) => { const c = Math.cos(ang), s = Math.sin(ang), tx = x + c * len, ty = y - s * len, nx = -s * w, ny = -c * w, mx = x + c * len * .5, my = y - s * len * .5;
-    return `M${f1(x)} ${f1(y)}Q${f1(mx + nx)} ${f1(my + ny)} ${f1(tx)} ${f1(ty)}Q${f1(mx - nx)} ${f1(my - ny)} ${f1(x)} ${f1(y)}Z`; };
-  function fern(x, h, dir) {
-    stem(front, x - .8, x + .8);
-    let d = '', px = x, py = 220; const n = 11;
-    for (let i = 0; i <= n; i++) { const t = i / n, cx = x + dir * h * .35 * t * t, cy = 220 - h * t;
-      d += `M${f1(px - .8)} ${f1(py)}L${f1(cx - .8)} ${f1(cy)}L${f1(cx + .8)} ${f1(cy)}L${f1(px + .8)} ${f1(py)}Z`;
-      if (i > 1) { const L = h * .2 * (1 - t * .8); d += leaf(cx, cy, L, Math.PI * .5 + .95, L * .22) + leaf(cx, cy, L, Math.PI * .5 - .95 + dir * .2, L * .22); }
-      px = cx; py = cy; }
-    return d;
-  }
-  const broad = (x, h, dir) => (stem(front, x - 1, x + 1), `M${f1(x - 1)} 220L${f1(x - 1)} ${f1(220 - h * .45)}L${f1(x + 1)} ${f1(220 - h * .45)}L${f1(x + 1)} 220Z` + leaf(x, 220 - h * .4, h * .7, Math.PI / 2 - dir * .35, h * .2));
-  function add(g, d, t) { const p = document.createElementNS(ns, 'path'); p.setAttribute('d', d); p.setAttribute('class', 'sw'); p.style.setProperty('--t', (5 + r() * 5).toFixed(1) + 's'); p.style.setProperty('--dl', (-r() * 6).toFixed(1) + 's'); g.appendChild(p); }
-  for (let x = -20; x < 1460; x += 34 + r() * 30) { let d = ''; for (let k = 0; k < 3; k++) d += blade(x + r() * 20, 40 + r() * 70, (r() - .5) * 40, 2 + r() * 2, back); add(back, d); }
-  for (let x = 10; x < 1460; x += 90 + r() * 80) {
-    const kind = r();
-    if (kind < .45) add(front, fern(x, 90 + r() * 80, r() < .5 ? -1 : 1));
-    else if (kind < .75) add(front, broad(x, 70 + r() * 60, r() < .5 ? -1 : 1) + broad(x + 14, 50 + r() * 50, r() < .5 ? -1 : 1));
-    else { let d = ''; for (let k = 0; k < 5; k++) d += blade(x + r() * 26, 50 + r() * 70, (r() - .5) * 50, 1.6 + r() * 1.6, front); add(front, d); }
-  }
-  for (const [g, d] of [[back, stems.back], [front, stems.front]]) { const p = document.createElementNS(ns, 'path'); p.setAttribute('d', d); g.prepend(p); }
-  document.querySelector('.scene').appendChild(svg);
-})();
-
-(() => {
-  let seed = 11; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const ns = 'http://www.w3.org/2000/svg';
-  const f1 = n => n.toFixed(1);
-  function redwood(x, h, tw) {
-    const base = 220, top = base - h;
-    let trunk = `M${f1(x - tw / 2)} 1220L${f1(x - tw / 2)} ${base}L${f1(x - tw * .22)} ${f1(top + 6)}L${f1(x + tw * .22)} ${f1(top + 6)}L${f1(x + tw / 2)} ${base}L${f1(x + tw / 2)} 1220Z`;
-    let fol = '';
-    const fBottom = base - h * (.42 + r() * .12), fh = fBottom - top, N = Math.max(6, Math.round(fh / 9));
-    for (let i = 0; i < N; i++) {
-      const t = i / (N - 1), y = fBottom - fh * t + (r() - .5) * 6;
-      const wmax = tw * 2 + 7, taper = 1 - t * .72;
-      const wl = r() < .18 ? 2 : wmax * taper * (.35 + r() * .8), wr = r() < .18 ? 2 : wmax * taper * (.35 + r() * .8);
-      const dl = 4 + r() * 6, dr = 4 + r() * 6, th = 5 + r() * 4;
-      fol += `M${f1(x - wl)} ${f1(y + dl)}Q${f1(x - wl * .5)} ${f1(y - th)} ${f1(x)} ${f1(y - th - 1)}Q${f1(x + wr * .5)} ${f1(y - th)} ${f1(x + wr)} ${f1(y + dr)}Q${f1(x + wr * .4)} ${f1(y + 2)} ${f1(x)} ${f1(y + 3)}Q${f1(x - wl * .4)} ${f1(y + 2)} ${f1(x - wl)} ${f1(y + dl)}Z`;
-    }
-    fol += `M${f1(x)} ${f1(top - 2)}C${f1(x + 4)} ${f1(top + 4)} ${f1(x + 4)} ${f1(top + 14)} ${f1(x)} ${f1(top + 16)}C${f1(x - 4)} ${f1(top + 14)} ${f1(x - 4)} ${f1(top + 4)} ${f1(x)} ${f1(top - 2)}Z`;
-    return [trunk, fol];
-  }
-  function grove(g, x0, vw, n, hmin, hmax, twmin, twmax) {
-    let T = '', F = '';
-    for (let i = 0; i < n; i++) { const x = x0 + (i + .15 + r() * .7) * vw / n; const [a, b] = redwood(x, hmin + r() * (hmax - hmin), twmin + r() * (twmax - twmin)); T += a; F += b; }
-    g.innerHTML = '';
-    const pt = document.createElementNS(ns, 'path'); pt.setAttribute('class', 'tr'); pt.setAttribute('d', T); g.appendChild(pt);
-    const pf = document.createElementNS(ns, 'path'); pf.setAttribute('class', 'fo'); pf.setAttribute('d', F); g.appendChild(pf);
-  }
-  const svg = document.querySelector('.sc-redwood');
-  let lastVw = 0;
-  function layout() {
-    const box = svg.getBoundingClientRect();
-    if (!box.width || !box.height) return;
-    const vw = Math.max(320, box.width * 320 / box.height);
-    if (Math.abs(vw - lastVw) < 1) return;
-    lastVw = vw; seed = 11;
-    const x0 = (1440 - vw) / 2;
-    svg.setAttribute('viewBox', `${f1(x0)} -100 ${f1(vw)} 320`);
-    grove(svg.querySelector('.far'), x0, vw, Math.max(3, Math.round(16 * vw / 1440)), 120, 210, 4, 7);
-    grove(svg.querySelector('.near'), x0, vw, Math.max(2, Math.round(9 * vw / 1440)), 150, 300, 8, 14);
-  }
-  layout(); addEventListener('resize', layout);
-})();
 
 (() => {
   const root = document.documentElement;
@@ -542,8 +438,7 @@ function pluck(h, geo, opts = {}) {
   const geo = (W, H) => W > 700 ? [W * 0.5, H * 0.46, Math.min(W * 0.4, H * 0.44)] : [W * 0.5, H * 0.47, Math.min(W * 0.46, H * 0.34)];
   const h = Harmonograph({ canvas: document.getElementById('c'), color: () => css('--line'), alpha: () => dark() ? 0.63 : 0.525, width: 0.7, seconds: 26, center: geo });
   h.start();
-  pluck(h, geo, { z: 1, skip: 'a,button,.pal,main h1,main p,nav,.trail,.card' });
-  palettePicker(() => h.start());
+  pluck(h, geo, { z: 1, skip: 'a,button,main h1,main p,nav,.trail,.card,.thm' });
   pendulumCursor(() => css('--fg'));
   const m = document.getElementById('m');
   requestAnimationFrame(() => requestAnimationFrame(() => m.classList.add('ready')));
@@ -593,7 +488,7 @@ function pluck(h, geo, opts = {}) {
   let cur = null, pinned = false, hideT, focusT = 0, anim = 0, st = { x: 0, y: 0, s: 1, o: 0 }, cw = 0, ch = 0;
   const reduceMo = matchMedia('(prefers-reduced-motion: reduce)');
   const trav = document.createElement('i'); trav.className = 'traveler'; trav.setAttribute('aria-hidden', 'true'); document.body.appendChild(trav);
-  const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, out = t => 1 - Math.pow(1 - t, 3);
+  const zap = t => 1 - Math.pow(1 - t, 4), out = t => 1 - Math.pow(1 - t, 3);
   function dot(i) { const r = tr.getBoundingClientRect(); return [r.left + P[i][0], r.top + P[i][1]]; }
   function measure() { card.style.transform = 'none'; cw = card.offsetWidth; ch = card.offsetHeight; }
   function anchor(w) {
@@ -618,17 +513,17 @@ function pluck(h, geo, opts = {}) {
   }
   function fill(w) { card.innerHTML = '<div class="ci">' + w.querySelector('.tip').innerHTML + '</div>'; measure(); }
   function mark(w) { wps.forEach(x => { x.classList.toggle('on', x === w); x.querySelector('.pin').setAttribute('aria-expanded', x === w); }); }
-  function open(w) {
+  function open(w, ms = 140) {
     clearTimeout(hideT);
     if (cur === w && st.o === 1) return;
-    cur = w; mark(w); fill(w); trav.classList.remove('go');
+    cur = w; mark(w); fill(w); if (!trip) trav.classList.remove('go');
     const a = anchor(w), [px, py] = dot(a.i), s0 = cur === w && st.o > 0 ? st.s : .15;
-    tween(220, t => { const e = out(t); render(px, py, a.off, a.up, s0 + (1 - s0) * e, Math.min(1, t * 2.2)); });
+    tween(ms, t => { const e = out(t); render(px, py, a.off, a.up, s0 + (1 - s0) * e, Math.min(1, t * 2.2)); });
   }
   function close(now) {
     clearTimeout(hideT);
     const go = () => {
-      if (trip) { stopTrip(); pinned = false; mark(null); return; }
+      if (trip) { const o = trip.opened; stopTrip(); if (!o) { pinned = false; mark(null); return; } }
       if (!cur) return;
       const s0 = st.s, o0 = st.o, { px, py, off, up } = st; pinned = false; mark(null); const was = cur; cur = null;
       tween(200, t => { const e = t * t; render(px, py, off, up, s0 + (.15 - s0) * e, o0 * (1 - t)); });
@@ -642,22 +537,24 @@ function pluck(h, geo, opts = {}) {
     clearTimeout(hideT);
     const j = wps.indexOf(to);
     if (reduceMo.matches) { stopTrip(); cur = to; mark(to); fill(to); const n = anchor(to), [px, py] = dot(j); render(px, py, n.off, n.up, 1, 1); return; }
-    if (trip) { if (trip.dest !== j) { trip.dest = j; mark(to); if (trip.L != null) run(); } return; }
-    trip = { dest: j, L: null, raf: 0 }; mark(to);
-    const s0 = st.s, o0 = st.o, { px, py, off, up } = st, startL = LEN[wps.indexOf(from)];
-    cur = null;
-    tween(180, t => { const e = t * t; render(px, py, off, up, s0 + (.15 - s0) * e, o0 * (1 - t)); }, () => { if (!trip) return; trip.L = startL; place(startL); trav.classList.add('go'); run(); });
+    if (trip) { if (trip.dest !== j) { if (trip.opened) shut(); trip.dest = j; trip.opened = false; mark(to); run(); } return; }
+    trip = { dest: j, L: LEN[wps.indexOf(from)], raf: 0, opened: false }; mark(to);
+    shut(); place(trip.L); trav.classList.add('go'); run();
+  }
+  function shut() {
+    const s0 = st.s, o0 = st.o, { px, py, off, up } = st; cur = null;
+    tween(120, t => { const e = 1 - (1 - t) * (1 - t); render(px, py, off, up, s0 + (.15 - s0) * e, o0 * (1 - e)); });
   }
   function place(L) { const r = tr.getBoundingClientRect(), p = route.getPointAtLength(L); trav.style.transform = `translate3d(${r.left + p.x}px, ${r.top + p.y}px, 0)`; }
   function run() {
     cancelAnimationFrame(trip.raf);
-    const L0 = trip.L, L1 = LEN[trip.dest], total = LEN[LEN.length - 1] || 1, ms = 350 + 250 * Math.min(1, Math.abs(L1 - L0) / total), t0 = performance.now();
+    const L0 = trip.L, L1 = LEN[trip.dest], total = LEN[LEN.length - 1] || 1, ms = 220 + 160 * Math.min(1, Math.abs(L1 - L0) / total), t0 = performance.now();
     const tick = now => {
       if (!trip) return;
-      const t = Math.min(1, (now - t0) / ms); trip.L = L0 + (L1 - L0) * ease(t); place(trip.L);
+      const t = Math.min(1, (now - t0) / ms); trip.L = L0 + (L1 - L0) * zap(t); place(trip.L);
+      if (t >= .7 && !trip.opened) { trip.opened = true; cur = null; st.o = 0; open(wps[trip.dest], 160); }
       if (t < 1) { trip.raf = requestAnimationFrame(tick); return; }
-      const w = wps[trip.dest]; trip = null; trav.classList.remove('go');
-      cur = null; st.o = 0; open(w);
+      trip = null; trav.classList.remove('go');
     };
     trip.raf = requestAnimationFrame(tick);
   }
