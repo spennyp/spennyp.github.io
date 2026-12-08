@@ -110,11 +110,8 @@
   .card p { margin-top: .1rem; opacity: .92; }
   .scene { position: fixed; left: 0; right: 0; bottom: 0; height: min(22vh, 220px); z-index: 0; pointer-events: none; }
   .sc { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-  .sc-sunset .sun, .sc-sunset .glow { animation: set 60s cubic-bezier(.3, 0, .4, 1) forwards; }
-  .sc-sunset .sun { fill: #ef7a3c; }
-  .sc-sunset .g0 { stop-color: #ff8a48; stop-opacity: .6; } .sc-sunset .g1 { stop-color: #ff8a48; stop-opacity: 0; }
-  @keyframes set { from { transform: translateY(-6px); } to { transform: translateY(16px); } }
-  @keyframes rise { from { transform: translateY(-12px); } to { transform: translateY(-36px); } }
+  .sc-sunset .sun { fill: #f6c27a; opacity: .8; filter: blur(2px); animation: set 40s ease-in-out infinite alternate; }
+  @keyframes set { from { transform: translateY(-8px); } to { transform: translateY(26px); } }
   .sc-sunset .ridge1 { fill: #2a2338; } .sc-sunset .ridge2 { fill: #171624; }
   .sc .stars circle { fill: #ece3cb; opacity: 0; }
   @keyframes twinkle { 50% { opacity: .7; } }
@@ -123,9 +120,7 @@
   .sc .stars circle { animation: twinkle 4s ease-in-out infinite; }
   :root[data-theme=light] { --bg: #f7ece4; --fg: #2a2232; --muted: #5d5263; --line: #7a4a68; --moss: #7d3b4f; --accent: #b4532f; --rule: #e6d3cc; color-scheme: light; --top: #dbe6ee; --ground: #a3a2bb;
     --sky: linear-gradient(180deg, #dbe6ee 0%, #ebeee9 30%, #f7ece4 52%, #f8dfd2 72%, #f2c4b6 86%, #eaa995 100%); }
-  [data-theme=light] .sc-sunset .sun { fill: #ffbb6b; animation-name: rise; }
-  [data-theme=light] .sc-sunset .g0 { stop-color: #ffd08a; stop-opacity: .75; } [data-theme=light] .sc-sunset .g1 { stop-color: #ffd08a; }
-  [data-theme=light] .sc-sunset .glow { animation-name: rise; }
+  [data-theme=light] .sc-sunset .sun { fill: #ffcf8a; opacity: .95; filter: blur(3px); animation: none; transform: translate(-20px, -64px); }
   [data-theme=light] .sc-sunset .ridge1 { fill: #c8bfd4; } [data-theme=light] .sc-sunset .ridge2 { fill: #a3a2bb; }
   [data-theme=light] .sc .stars circle { animation: none; opacity: 0; }
   ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .45s; animation-timing-function: ease; }
@@ -141,6 +136,7 @@
   .pluckhint.on { opacity: .9; }
 
   @media (max-width: 700px) {
+    html, body, a, button, canvas, .wp, .thm { touch-action: none; }
     html, body { height: 100%; height: var(--lvh); }
     html { overflow: hidden; background: var(--sky) 0 0 / 100% var(--lvh) no-repeat, linear-gradient(var(--ground), var(--ground)) 0 var(--lvh) / 100% 100000px no-repeat, var(--top); }
     body { overflow: visible; background: transparent; }
@@ -155,6 +151,7 @@
     nav { margin-top: clamp(.6rem, 2.4svh, 1.3rem); gap: .4rem 1rem; }
   }
   @media (max-height: 520px) {
+    html, body, a, button, canvas, .wp, .thm { touch-action: none; }
     html, body { height: 100%; height: var(--lvh); }
     html { overflow: hidden; background: var(--sky) 0 0 / 100% var(--lvh) no-repeat, linear-gradient(var(--ground), var(--ground)) 0 var(--lvh) / 100% 100000px no-repeat, var(--top); }
     body { overflow: visible; background: transparent; }
@@ -173,9 +170,7 @@
 <div class="tint tint-top" aria-hidden="true"></div><div class="tint tint-bot" aria-hidden="true"></div>
 <div class="scene" aria-hidden="true">
   <svg class="sc sc-sunset" viewBox="0 0 1440 220" preserveAspectRatio="xMidYMax slice">
-    <defs><radialGradient id="sunglow"><stop class="g0" offset=".3"/><stop class="g1" offset="1"/></radialGradient></defs>
-    <circle class="glow" cx="690" cy="150" r="150" fill="url(#sunglow)"/>
-    <circle class="sun" cx="690" cy="150" r="50"/>
+    <circle class="sun" cx="980" cy="140" r="46"/>
     <path class="ridge1" d="M0 150 L120 95 L210 130 L330 60 L450 120 L560 85 L690 140 L820 70 L930 115 L1050 50 L1180 120 L1290 90 L1440 130 V1220 H0Z"/>
     <path class="ridge2" d="M0 190 L150 140 L260 175 L400 120 L520 170 L640 150 L780 185 L900 135 L1030 180 L1160 140 L1300 175 L1440 155 V1220 H0Z"/>
     <g class="stars"></g>
@@ -485,7 +480,7 @@ function pluck(h, geo, opts = {}) {
   maskFit(); addEventListener('resize', maskFit); document.fonts && document.fonts.ready.then(() => { maskFit(); layout(); });
   requestAnimationFrame(() => tr.classList.add('go'));
 
-  let cur = null, pinned = false, hideT, focusT = 0, anim = 0, st = { x: 0, y: 0, s: 1, o: 0 }, cw = 0, ch = 0;
+  let cur = null, pinned = false, hideT, intentT, focusT = 0, anim = 0, st = { x: 0, y: 0, s: 1, o: 0 }, cw = 0, ch = 0;
   const reduceMo = matchMedia('(prefers-reduced-motion: reduce)');
   const trav = document.createElement('i'); trav.className = 'traveler'; trav.setAttribute('aria-hidden', 'true'); document.body.appendChild(trav);
   const zap = t => 1 - Math.pow(1 - t, 4), out = t => 1 - Math.pow(1 - t, 3);
@@ -514,7 +509,7 @@ function pluck(h, geo, opts = {}) {
   function fill(w) { card.innerHTML = '<div class="ci">' + w.querySelector('.tip').innerHTML + '</div>'; measure(); }
   function mark(w) { wps.forEach(x => { x.classList.toggle('on', x === w); x.querySelector('.pin').setAttribute('aria-expanded', x === w); }); }
   function open(w, ms = 140) {
-    clearTimeout(hideT);
+    clearTimeout(hideT); clearTimeout(intentT);
     if (cur === w && st.o === 1) return;
     cur = w; mark(w); fill(w); if (!trip) trav.classList.remove('go');
     const a = anchor(w), [px, py] = dot(a.i), s0 = cur === w && st.o > 0 ? st.s : .15;
@@ -529,7 +524,7 @@ function pluck(h, geo, opts = {}) {
       tween(200, t => { const e = t * t; render(px, py, off, up, s0 + (.15 - s0) * e, o0 * (1 - t)); });
       if (document.activeElement && was.contains(document.activeElement) && now === 'esc') document.activeElement.blur();
     };
-    now ? go() : (hideT = setTimeout(go, 220));
+    now ? go() : (hideT = setTimeout(go, 150));
   }
   let trip = null;
   function stopTrip() { if (trip) { cancelAnimationFrame(trip.raf); trip = null; } trav.classList.remove('go'); }
@@ -561,7 +556,10 @@ function pluck(h, geo, opts = {}) {
   const fine = matchMedia('(hover: hover)').matches;
   wps.forEach(w => {
     const pin = w.querySelector('.pin');
-    if (fine) { pin.addEventListener('pointerenter', () => { if (!pinned) open(w); }); pin.addEventListener('pointerleave', () => { if (!pinned) close(); }); }
+    if (fine) {
+      pin.addEventListener('pointerenter', () => { if (pinned) return; clearTimeout(intentT); if (cur && st.o > 0) open(w); else intentT = setTimeout(() => open(w), 250); });
+      pin.addEventListener('pointerleave', () => { clearTimeout(intentT); if (!pinned) close(); });
+    }
     pin.addEventListener('focus', () => { focusT = performance.now(); if (!pinned) open(w); });
     pin.addEventListener('blur', e => { if (!pinned && !card.contains(e.relatedTarget)) close(); });
     pin.addEventListener('click', e => {
