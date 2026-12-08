@@ -1,1 +1,1 @@
-Spencer Perkins' personal site, live at [www.spencerperkins.me](https://www.spencerperkins.me).
+Spencer Perkins' personal site, live at [spencerperkins.me](https://spencerperkins.me).
