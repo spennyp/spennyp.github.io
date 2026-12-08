@@ -1,12 +1,13 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-pal="sunset">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Spencer Perkins</title>
 <meta name="description" content="I use computers to solve problems.">
-<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4efe4">
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0e1511">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#dbe6ee">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#121726">
+<script>try { const p = localStorage.getItem('pal'); if (p === '') document.documentElement.removeAttribute('data-pal'); else if (p === 'greenery' || p === 'coast') document.documentElement.dataset.pal = p; } catch (e) {}</script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="canonical" href="https://spencerperkins.me/">
 <meta property="og:type" content="website">
@@ -28,12 +29,11 @@
   :root { --bg: #f4efe4; --fg: #1b2a21; --muted: #636a5d; --line: #1f3d2b; --moss: #4f6d3e; --accent: #8f4327; --rule: #ddd4c3; color-scheme: light; }
   @media (prefers-color-scheme: dark) { :root:not([data-pal]) { --bg: #0e1511; --fg: #e7e4d8; --muted: #959d90; --line: #a6c49f; --moss: #8aab74; --accent: #d9946a; --rule: #26342d; color-scheme: dark; } }
   [data-pal=coast] { --bg: #efe5cf; --fg: #163035; --muted: #5d6763; --line: #23686c; --moss: #1f6a68; --accent: #87511b; --rule: #dbcfb3; color-scheme: light; }
-  [data-pal=fog] { --bg: #e2e6e1; --fg: #222c28; --muted: #58625c; --line: #4f6659; --moss: #3f5a4c; --accent: #8a4f35; --rule: #cbd2cb; color-scheme: light; }
   [data-pal=sunset] { --bg: #151a2b; --fg: #f4e7d1; --muted: #d4c7cb; --line: #f2c27c; --moss: #f0a57a; --accent: #ffb38a; --rule: #2f2f45; color-scheme: dark; }
   :root { --top: var(--bg); --ground: var(--bg); }
   [data-pal=sunset] { --top: #121726; --ground: #171624; }
-  [data-pal=coast] { --ground: #d8ccac; }
-  @media (prefers-color-scheme: dark) { [data-pal=coast] { --ground: #394a46; } }
+  [data-pal=coast] { --ground: color-mix(in srgb, #d9c49a 55%, color-mix(in srgb, var(--line) 12%, var(--bg))); }
+  @media (prefers-color-scheme: dark) { [data-pal=coast] { --ground: color-mix(in srgb, #d9c49a 16%, color-mix(in srgb, var(--line) 12%, var(--bg))); } }
   html { background: var(--ground); }
   [data-pal=sunset] body { background: linear-gradient(180deg, #121726 0%, #1b1d33 45%, #3b2840 68%, #8e4a3e 84%, #d98a4e 94%, #edb86a 100%) fixed; }
   [data-pal=sunset] body::before { content: ""; position: fixed; left: 0; right: 0; bottom: 0; height: 24vh; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 240' preserveAspectRatio='none'%3E%3Cpath fill='%232a2338' d='M0 150 L120 95 L210 130 L330 60 L450 120 L560 85 L690 140 L820 70 L930 115 L1050 50 L1180 120 L1290 90 L1440 130 V240 H0Z'/%3E%3Cpath fill='%23171624' d='M0 190 L150 140 L260 175 L400 120 L520 170 L640 150 L780 185 L900 135 L1030 180 L1160 140 L1300 175 L1440 155 V240 H0Z'/%3E%3C/svg%3E") 0 100% / 100% 100% no-repeat; }
@@ -48,7 +48,7 @@
   html, body { min-height: 100%; }
   html.pcur, html.pcur * { cursor: none !important; }
   body { position: relative; background: var(--bg); color: var(--fg); font: 400 17px/1.55 Manrope, system-ui, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
-  #c { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 1;
+  #c { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1;
     -webkit-mask-image: radial-gradient(var(--mw, 40rem) var(--mh, 20rem) at var(--mx, 50%) var(--my, 50%), rgba(0,0,0,.14) 62%, #000 100%);
     mask-image: radial-gradient(var(--mw, 40rem) var(--mh, 20rem) at var(--mx, 50%) var(--my, 50%), rgba(0,0,0,.14) 62%, #000 100%); }
   main { position: relative; z-index: 2; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; width: min(40rem, 100% - 2.5rem); margin: 0 auto; padding: 3rem 0 max(5rem, 22vh); }
@@ -69,6 +69,8 @@
   @keyframes walk { to { stroke-dashoffset: 0; } }
   .wp { position: absolute; left: var(--x); top: var(--y); width: 0; height: 0; }
   .pin { position: absolute; left: -12px; top: -12px; width: 24px; height: 24px; display: grid; place-items: center; background: none; border: 0; padding: 0; color: var(--fg); font: inherit; cursor: pointer; border-radius: 50%; }
+  .pin::before { content: ""; position: absolute; left: 50%; width: max(44px, calc(var(--lw, 40px) + 12px)); height: calc(42px + var(--lh, 16px)); transform: translateX(-50%); }
+  .wp.dn .pin::before { top: -10px; } .wp.up .pin::before { bottom: -10px; }
   .pin:focus-visible { outline: 2px solid var(--moss); outline-offset: 2px; }
   .pin i { position: relative; display: block; width: 11px; height: 11px; border-radius: 50%; background: var(--bg); border: 2px solid var(--fg); transition: transform .25s cubic-bezier(.3,1.7,.5,1), background .2s; }
   .wp.on .pin i, .pin:hover i { transform: scale(1.4); background: var(--fg); }
@@ -99,7 +101,7 @@
   [data-pal=sunset] body::before { display: none; }
   .scene { position: fixed; left: 0; right: 0; bottom: 0; height: min(22vh, 220px); z-index: 0; pointer-events: none; }
   .sc { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1.1s ease; overflow: visible; }
-  :root:not([data-pal]) .sc-redwood, [data-pal=coast] .sc-coast, [data-pal=fog] .sc-fog, [data-pal=sunset] .sc-sunset { opacity: 1; }
+  :root:not([data-pal]) .sc-redwood, [data-pal=coast] .sc-coast, [data-pal=sunset] .sc-sunset { opacity: 1; }
   .sc-redwood { color: var(--line); }
   .sc-redwood .far { fill: currentColor; opacity: .07; }
   .sc-redwood .near { fill: currentColor; opacity: .13; transform-origin: 50% 100%; animation: sway 9s ease-in-out infinite alternate; }
@@ -109,14 +111,7 @@
   .sc-coast .w1 { opacity: .35; animation: lap 7s ease-in-out infinite; }
   .sc-coast .w2 { opacity: .2; animation: lap 9s ease-in-out -3s infinite reverse; }
   @keyframes lap { 0%,100% { transform: translate(0, 0); } 50% { transform: translate(-60px, 6px); } }
-  .sc-coast .sand { fill: #d9c49a; opacity: .55; }
-  .sc-fog .hills { fill: var(--line); opacity: .12; }
-  .sc-fog .banks { fill: #fff; filter: blur(14px); }
-  .sc-fog .banks ellipse { opacity: .55; }
-  .sc-fog .f1 { animation: drift 38s linear infinite alternate; }
-  .sc-fog .f2 { animation: drift 52s linear -20s infinite alternate-reverse; }
-  .sc-fog .f3 { animation: drift 44s linear -8s infinite alternate; opacity: .4; }
-  @keyframes drift { from { transform: translateX(-180px); } to { transform: translateX(220px); } }
+  .sc-coast .sand { fill: var(--ground); }
   .sc-sunset .sun { fill: #f6c27a; opacity: .8; filter: blur(2px); animation: set 40s ease-in-out infinite alternate; }
   @keyframes set { from { transform: translateY(-8px); } to { transform: translateY(26px); } }
   .sc-sunset .ridge1 { fill: #2a2338; } .sc-sunset .ridge2 { fill: #171624; }
@@ -128,18 +123,21 @@
   :root:not([data-pal]) { --moss: #37522a; --muted: #4d5448; }
   @media (prefers-color-scheme: dark) { :root:not([data-pal]) { --moss: #8aab74; --muted: #a6aea1; } }
   [data-pal=coast] { --moss: #175755; --muted: #4f5955; }
-  [data-pal=fog] { --moss: #344d40; --muted: #4b554f; }
   [data-pal=greenery] { --bg: #eef1e4; --fg: #1a2818; --muted: #485243; --line: #2f5a2c; --moss: #365f2e; --accent: #7d4f16; --rule: #d3dac4; color-scheme: light; }
   @media (prefers-color-scheme: dark) {
     [data-pal=coast] { --bg: #0e2125; --fg: #ece4cf; --muted: #a9b9b5; --line: #74b5ae; --moss: #8acbc1; --accent: #e6ae72; --rule: #1f383d; color-scheme: dark; }
-    [data-pal=fog] { --bg: #171c1a; --fg: #e4e8e3; --muted: #a8b1ab; --line: #a3b8aa; --moss: #b2cabb; --accent: #dca184; --rule: #29312d; color-scheme: dark; }
     [data-pal=greenery] { --bg: #0f190f; --fg: #e5ebd9; --muted: #a2b09a; --line: #93c483; --moss: #a6d293; --accent: #e5b870; --rule: #213020; color-scheme: dark; }
-    [data-pal=coast] .sc-coast .sand { opacity: .16; }
-    [data-pal=fog] .sc-fog .banks ellipse { opacity: .1; }
   }
   .sc-greenery { color: var(--line); }
   [data-pal=greenery] .sc-greenery { opacity: 1; }
   [data-pal=sunset] .sc .stars circle { animation: twinkle 4s ease-in-out infinite; }
+  @media (prefers-color-scheme: light) {
+    [data-pal=sunset] { --bg: #f7ece4; --fg: #2a2232; --muted: #5d5263; --line: #7a4a68; --moss: #7d3b4f; --accent: #b4532f; --rule: #e6d3cc; color-scheme: light; --top: #dbe6ee; --ground: #a3a2bb; }
+    [data-pal=sunset] body { background: linear-gradient(180deg, #dbe6ee 0%, #ebeee9 30%, #f7ece4 52%, #f8dfd2 72%, #f2c4b6 86%, #eaa995 100%) fixed; }
+    [data-pal=sunset] .sc-sunset .sun { fill: #ffcf8a; opacity: .95; filter: blur(3px); animation: none; transform: translate(-20px, -64px); }
+    [data-pal=sunset] .sc-sunset .ridge1 { fill: #c8bfd4; } [data-pal=sunset] .sc-sunset .ridge2 { fill: #a3a2bb; }
+    [data-pal=sunset] .sc .stars circle { animation: none; opacity: 0; }
+  }
   .sc-greenery .back { fill: var(--moss); opacity: .16; }
   .sc-greenery .front { fill: var(--line); opacity: .28; }
   .sc-greenery .sw { transform-box: fill-box; transform-origin: 50% 100%; animation: leafsway var(--t, 7s) ease-in-out var(--dl, 0s) infinite alternate; }
@@ -153,9 +151,9 @@
   .sc-redwood .near .tr { opacity: .3; } .sc-redwood .near .fo { opacity: .2; }
   @media (prefers-color-scheme: dark) { :root:not([data-pal]) .sc-redwood .far, :root:not([data-pal]) .sc-redwood .near { opacity: 1; } :root:not([data-pal]) .sc-redwood .tr { fill: #b0654a; } :root:not([data-pal]) .sc-redwood .near .tr { opacity: .5; } :root:not([data-pal]) .sc-redwood .near .fo { opacity: .3; } :root:not([data-pal]) .sc-redwood .far .tr { opacity: .22; } :root:not([data-pal]) .sc-redwood .far .fo { opacity: .14; } }
   @media (max-width: 700px) {
-    html, body { height: 100%; overflow: hidden; }
+    html, body { height: 100%; height: 100lvh; overflow: hidden; }
     body { font-size: 15px; }
-    .scene { position: fixed; height: clamp(56px, 10svh, 96px); }
+    .scene { position: absolute; bottom: auto; top: calc(100lvh - clamp(56px, 10svh, 96px)); height: clamp(56px, 10svh, 96px); }
     main { height: 100svh; min-height: 0; justify-content: center; width: calc(100% - 2rem); padding: calc(2.6rem + env(safe-area-inset-top)) 0 calc(clamp(56px, 10svh, 96px) + .5rem + env(safe-area-inset-bottom)) !important; }
     h1 { font-size: clamp(1.9rem, 9.2vw, 2.6rem); }
     .tag { font-size: clamp(.95rem, 4.3vw, 1.15rem); margin-top: .45rem; }
@@ -165,8 +163,8 @@
     nav { margin-top: clamp(.6rem, 2.4svh, 1.3rem); gap: .4rem 1rem; }
   }
   @media (max-height: 520px) {
-    html, body { height: 100%; overflow: hidden; }
-    .scene { position: fixed; height: 48px; }
+    html, body { height: 100%; height: 100lvh; overflow: hidden; }
+    .scene { position: absolute; bottom: auto; top: calc(100lvh - 48px); height: 48px; }
     main { height: 100svh; min-height: 0; justify-content: center; padding: calc(1rem + env(safe-area-inset-top)) env(safe-area-inset-right) calc(56px + env(safe-area-inset-bottom)) env(safe-area-inset-left) !important; }
     h1 { font-size: 1.9rem; }
     .tag { font-size: 1rem; margin-top: .3rem; }
@@ -185,10 +183,6 @@
     <g class="waves"><path class="w1"/><path class="w2"/></g>
     <path class="sand" d="M0 175 C240 160 420 168 640 172 S1100 158 1440 166 V1220 H0Z"/>
   </svg>
-  <svg class="sc sc-fog" viewBox="0 0 1440 220" preserveAspectRatio="xMidYMax slice">
-    <path class="hills" d="M0 150 C180 110 330 120 480 140 S760 100 940 128 S1260 112 1440 135 V1220 H0Z"/>
-    <g class="banks"><ellipse class="f1" cx="300" cy="150" rx="420" ry="34"/><ellipse class="f2" cx="1000" cy="170" rx="520" ry="30"/><ellipse class="f3" cx="700" cy="120" rx="360" ry="22"/></g>
-  </svg>
   <svg class="sc sc-sunset" viewBox="0 0 1440 220" preserveAspectRatio="xMidYMax slice">
     <circle class="sun" cx="980" cy="140" r="46"/>
     <path class="ridge1" d="M0 150 L120 95 L210 130 L330 60 L450 120 L560 85 L690 140 L820 70 L930 115 L1050 50 L1180 120 L1290 90 L1440 130 V1220 H0Z"/>
@@ -197,12 +191,11 @@
   </svg>
 </div>
 <canvas id="c" aria-hidden="true"></canvas>
-<div class="pal" role="group" aria-label="Choose your own adventure"><span class="name" id="palname">redwood</span>
-  <button data-p="" style="--a:#f4efe4;--b:#1f3d2b" aria-label="Redwood" aria-pressed="true"></button>
+<div class="pal" role="group" aria-label="Choose your own adventure"><span class="name" id="palname">sunset</span>
+  <button data-p="sunset" style="--a:#1b1d33;--b:#e39a55" aria-label="Sunset" aria-pressed="true"></button>
+  <button data-p="" style="--a:#f4efe4;--b:#1f3d2b" aria-label="Redwood"></button>
   <button data-p="greenery" style="--a:#eef1e4;--b:#3e6b35" aria-label="Greenery"></button>
   <button data-p="coast" style="--a:#efe5cf;--b:#23686c" aria-label="Coast"></button>
-  <button data-p="fog" style="--a:#e2e6e1;--b:#4f6659" aria-label="Fog"></button>
-  <button data-p="sunset" style="--a:#1b1d33;--b:#e39a55" aria-label="Sunset"></button>
 </div>
 <main id="m">
   <h1 class="fade">Spencer Perkins</h1>
@@ -300,47 +293,73 @@ function pendulumCursor(getColor) {
   if (!matchMedia('(hover: hover) and (pointer: fine)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const cv = document.createElement('canvas');
   cv.setAttribute('aria-hidden', 'true');
-  cv.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:50';
+  cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50;will-change:transform;transform:translateZ(0)';
   document.body.appendChild(cv);
   document.documentElement.classList.add('pcur');
-  const ctx = cv.getContext('2d');
-  let W, H, x = -99, y = -99, lx = null, ly = null, vx = 0, vy = 0, th = 0.4, om = 0, hot = 0, hotT = 0, seen = false, last = performance.now(), down = 0;
-  const L = 26, G = 1900, trail = [];
-  function size() { const d = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0); }
-  size(); addEventListener('resize', size);
-  addEventListener('pointermove', e => { x = e.clientX; y = e.clientY; seen = true; hotT = e.target.closest('a,button,[data-hot]') ? 1 : 0; });
-  addEventListener('pointerdown', () => { down = 1; om += (Math.random() < .5 ? -1 : 1) * 6; });
-  addEventListener('pointerup', () => { down = 0; });
-  document.addEventListener('mouseleave', () => { seen = false; });
+  const ctx = cv.getContext('2d', { desynchronized: true });
+  const L = 26, G = 2400, K = 900, C = 2.4, STEP = 1 / 240, TRAIL = 24;
+  let W, H, ox = 0, oy = 0, dpr, color = getColor(), raf = 0, last = 0, acc = 0, idle = 0;
+  let tx = -99, ty = -99, px = -99, py = -99, ppx = -99, ppy = -99, seen = false, hot = 0, hotT = 0, down = 0;
+  let bx = -99, by = -99 + L, vx = 0, vy = 0, obx = bx, oby = by, dirty = null;
+  const trail = [];
+  function size() { dpr = Math.min(devicePixelRatio || 1, 2); const r = cv.getBoundingClientRect(); W = r.width; H = r.height; ox = r.left; oy = r.top; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0); dirty = null; }
+  const recolor = () => { color = getColor(); wake(); };
+  size(); addEventListener('resize', () => { size(); wake(); });
+  new MutationObserver(recolor).observe(document.documentElement, { attributes: true, attributeFilter: ['data-pal'] });
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', recolor);
+  addEventListener('pointermove', e => {
+    tx = e.clientX - ox; ty = e.clientY - oy; hotT = e.target.closest('a,button,[data-hot]') ? 1 : 0;
+    if (!seen) { seen = true; px = ppx = tx; py = ppy = ty; bx = obx = tx; by = oby = ty + L; vx = vy = 0; trail.length = 0; }
+    wake();
+  }, { passive: true });
+  addEventListener('pointerdown', () => { down = 1; vx += (Math.random() < .5 ? -1 : 1) * 260; wake(); });
+  addEventListener('pointerup', () => { down = 0; wake(); });
+  document.addEventListener('mouseleave', () => { seen = false; wake(); });
+  function wake() { idle = 0; if (!raf) { last = 0; raf = requestAnimationFrame(frame); } }
+  function step(h, sx, sy) {
+    const dx = bx - sx, dy = by - sy, d = Math.hypot(dx, dy) || 1e-6, f = -K * (d - L) / d;
+    vx += (f * dx - C * vx) * h; vy += (f * dy + G - C * vy) * h;
+    vx *= 1 - 0.9 * h; vy *= 1 - 0.9 * h;
+    bx += vx * h; by += vy * h;
+    const nx = bx - sx, ny = by - sy, nd = Math.hypot(nx, ny) || 1e-6;
+    if (Math.abs(nd - L) > L * .25) { const s = L / nd; bx = sx + nx * s; by = sy + ny * s; }
+  }
   function frame(now) {
-    const dt = Math.min((now - last) / 1000, 1 / 30); last = now;
-    if (lx === null) { lx = x; ly = y; }
-    const nvx = (x - lx) / Math.max(dt, 1e-3), nvy = (y - ly) / Math.max(dt, 1e-3);
-    let ax = (nvx - vx) / Math.max(dt, 1e-3), ay = (nvy - vy) / Math.max(dt, 1e-3);
-    ax = Math.max(-25000, Math.min(25000, ax)); ay = Math.max(-25000, Math.min(25000, ay));
-    vx = nvx; vy = nvy; lx = x; ly = y;
-    const sub = 4, h = dt / sub;
-    for (let i = 0; i < sub; i++) { om += (-(G / L) * Math.sin(th) - (ax / L) * Math.cos(th) + (ay / L) * Math.sin(th) - 2.2 * om) * h; th += om * h; }
+    raf = 0;
+    const dt = last ? Math.min((now - last) / 1000, 0.1) : STEP; last = now;
+    ppx = px; ppy = py; px = tx; py = ty;
+    acc += dt; let n = Math.floor(acc / STEP); acc -= n * STEP; n = Math.min(n, 48);
+    for (let i = 1; i <= n; i++) { obx = bx; oby = by; const t = i / n; step(STEP, ppx + (px - ppx) * t, ppy + (py - ppy) * t); }
+    const a = acc / STEP, rx = obx + (bx - obx) * a, ry = oby + (by - oby) * a;
     hot += (hotT - hot) * Math.min(1, dt * 14);
-    const bx = x + L * Math.sin(th), by = y + L * Math.cos(th);
-    trail.push([bx, by]); if (trail.length > 28) trail.shift();
-    ctx.clearRect(0, 0, W, H);
+    trail.push(rx, ry); if (trail.length > TRAIL * 2) trail.splice(0, 2);
+    if (dirty) ctx.clearRect(dirty[0], dirty[1], dirty[2] - dirty[0], dirty[3] - dirty[1]);
+    dirty = null;
     if (seen) {
-      const c = getColor();
-      ctx.strokeStyle = c; ctx.fillStyle = c; ctx.lineCap = 'round';
-      for (let i = 1; i < trail.length; i++) {
-        ctx.globalAlpha = (i / trail.length) * 0.5 * (1 - hot); ctx.lineWidth = 1.4 * i / trail.length;
-        ctx.beginPath(); ctx.moveTo(trail[i - 1][0], trail[i - 1][1]); ctx.lineTo(trail[i][0], trail[i][1]); ctx.stroke();
+      let x0 = px, y0 = py, x1 = px, y1 = py;
+      for (let i = 0; i < trail.length; i += 2) { const x = trail[i], y = trail[i + 1]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      dirty = [Math.floor(x0 - 16), Math.floor(y0 - 16), Math.ceil(x1 + 16), Math.ceil(y1 + 16)];
+      ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineCap = 'round';
+      const m = trail.length / 2, P = i => [trail[2 * Math.max(0, Math.min(m - 1, i))], trail[2 * Math.max(0, Math.min(m - 1, i)) + 1]];
+      for (let i = 1; i < m; i++) {
+        const [ax, ay] = P(i - 2), [b0x, b0y] = P(i - 1), [b1x, b1y] = P(i), [cx, cy] = P(i + 1), k = i / m;
+        ctx.globalAlpha = k * k * 0.5 * (1 - hot); ctx.lineWidth = 0.3 + 1.2 * k;
+        ctx.beginPath(); ctx.moveTo(b0x, b0y);
+        ctx.bezierCurveTo(b0x + (b1x - ax) / 6, b0y + (b1y - ay) / 6, b1x - (cx - b0x) / 6, b1y - (cy - b0y) / 6, b1x, b1y);
+        ctx.stroke();
       }
       ctx.globalAlpha = 0.55 * (1 - hot); ctx.lineWidth = 0.8;
-      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(bx, by); ctx.stroke();
-      ctx.globalAlpha = 1 - hot; ctx.beginPath(); ctx.arc(bx, by, 4, 0, 7); ctx.fill();
-      ctx.globalAlpha = 1; ctx.beginPath(); ctx.arc(x, y, 2.2 + hot * 1.2 - down * .6, 0, 7); ctx.fill();
-      if (hot > 0.02) { ctx.globalAlpha = hot; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(x, y, 6 + hot * 8, 0, 7); ctx.stroke(); }
+      ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(rx, ry); ctx.stroke();
+      ctx.globalAlpha = 1 - hot; ctx.beginPath(); ctx.arc(rx, ry, 4, 0, 7); ctx.fill();
+      ctx.globalAlpha = 1; ctx.beginPath(); ctx.arc(px, py, 2.2 + hot * 1.2 - down * .6, 0, 7); ctx.fill();
+      if (hot > 0.02) { ctx.globalAlpha = hot; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(px, py, 6 + hot * 8, 0, 7); ctx.stroke(); }
     }
-    requestAnimationFrame(frame);
+    const moving = Math.abs(vx) + Math.abs(vy) > 2 || Math.abs(hotT - hot) > .01 || px !== ppx || py !== ppy;
+    let spread = 0; if (trail.length > 2) spread = Math.abs(trail[0] - trail[trail.length - 2]) + Math.abs(trail[1] - trail[trail.length - 1]);
+    idle = moving || spread > .5 ? 0 : idle + 1;
+    if (idle < 3) raf = requestAnimationFrame(frame);
   }
-  requestAnimationFrame(frame);
+  wake();
 }
 function syncTheme() {
   const c = getComputedStyle(document.documentElement).getPropertyValue('--top').trim();
@@ -349,13 +368,16 @@ function syncTheme() {
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', syncTheme);
 function palettePicker(onChange) {
   const root = document.documentElement, name = document.getElementById('palname'), btns = [...document.querySelectorAll('.pal button')];
-  let cur = 'redwood';
-  function set(b, quiet) {
+  let cur = 'sunset';
+  function show(b) {
     if (b.dataset.p) root.dataset.pal = b.dataset.p; else delete root.dataset.pal;
     btns.forEach(x => x.setAttribute('aria-pressed', x === b));
-    cur = name.textContent = b.getAttribute('aria-label').toLowerCase();
-    try { localStorage.setItem('pal', b.dataset.p); } catch (e) {}
+    cur = name.textContent = b.dataset.p === 'sunset' && !matchMedia('(prefers-color-scheme: dark)').matches ? 'sunrise' : b.getAttribute('aria-label').toLowerCase();
     syncTheme();
+  }
+  function set(b, quiet) {
+    show(b);
+    try { localStorage.setItem('pal', b.dataset.p); } catch (e) {}
     if (!quiet && onChange) onChange();
   }
   btns.forEach(b => b.addEventListener('click', e => { e.stopPropagation(); set(b); }));
@@ -363,7 +385,7 @@ function palettePicker(onChange) {
   box.addEventListener('pointerenter', () => { name.textContent = 'choose your own adventure'; });
   box.addEventListener('pointerleave', () => { name.textContent = cur; });
   let saved = null; try { saved = localStorage.getItem('pal'); } catch (e) {}
-  const b = btns.find(x => x.dataset.p === saved); if (b) set(b, true);
+  show(btns.find(x => x.dataset.p === saved) || btns.find(x => x.dataset.p === 'sunset'));
 }
 (() => {
   let seed = 7; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -377,15 +399,15 @@ function palettePicker(onChange) {
 /* Drag (or click) on the background to pluck the pendulum from that point. */
 function pluck(h, geo, opts = {}) {
   const pc = document.createElement('canvas'); pc.setAttribute('aria-hidden', 'true');
-  pc.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:' + (opts.z || 1);
+  pc.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:' + (opts.z || 1);
   document.body.appendChild(pc);
   const px = pc.getContext('2d'), skip = opts.skip || 'a,button,input,.pal,main p,main li,main h1,nav,.trail';
   const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-  let W, H, drag = null, snap = null;
-  function size() { const d = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; pc.width = W * d; pc.height = H * d; px.setTransform(d, 0, 0, d, 0, 0); }
+  let W, H, ox = 0, oy = 0, drag = null, snap = null;
+  function size() { const d = Math.min(devicePixelRatio || 1, 2), r = pc.getBoundingClientRect(); W = r.width; H = r.height; ox = r.left; oy = r.top; pc.width = Math.round(W * d); pc.height = Math.round(H * d); px.setTransform(pc.width / W, 0, 0, pc.height / H, 0, 0); }
   size(); addEventListener('resize', size);
-  addEventListener('pointerdown', e => { if (e.button || e.target.closest(skip)) return; drag = [e.clientX, e.clientY]; });
-  addEventListener('pointermove', e => { if (drag) drag = [e.clientX, e.clientY]; });
+  addEventListener('pointerdown', e => { if (e.button || e.target.closest(skip)) return; drag = [e.clientX - ox, e.clientY - oy]; });
+  addEventListener('pointermove', e => { if (drag) drag = [e.clientX - ox, e.clientY - oy]; });
   addEventListener('pointerup', () => {
     if (!drag) return;
     const [cx, cy, s] = geo(W, H), dx = drag[0] - cx, dy = drag[1] - cy;
@@ -417,11 +439,13 @@ function pluck(h, geo, opts = {}) {
   svg.setAttribute('class', 'sc sc-greenery'); svg.setAttribute('viewBox', '0 0 1440 220'); svg.setAttribute('preserveAspectRatio', 'xMidYMax slice');
   const back = document.createElementNS(ns, 'g'), front = document.createElementNS(ns, 'g');
   back.setAttribute('class', 'back'); front.setAttribute('class', 'front'); svg.append(back, front);
-  const ground = document.createElementNS(ns, 'path'); ground.setAttribute('d', 'M-4000 219.5H5440V1220H-4000Z'); front.appendChild(ground);
-  const blade = (x, h, lean, w) => `M${f1(x - w)} 220Q${f1(x + lean * .3)} ${f1(220 - h * .6)} ${f1(x + lean)} ${f1(220 - h)}Q${f1(x + lean * .25 + w)} ${f1(220 - h * .55)} ${f1(x + w)} 220Z`;
+  const stems = { back: '', front: '' };
+  const stem = (g, x0, x1) => { stems[g === back ? 'back' : 'front'] += `M${f1(x0)} 1220L${f1(x0)} 219L${f1(x1)} 219L${f1(x1)} 1220Z`; };
+  const blade = (x, h, lean, w, g) => (g && stem(g, x - w, x + w), `M${f1(x - w)} 220Q${f1(x + lean * .3)} ${f1(220 - h * .6)} ${f1(x + lean)} ${f1(220 - h)}Q${f1(x + lean * .25 + w)} ${f1(220 - h * .55)} ${f1(x + w)} 220Z`);
   const leaf = (x, y, len, ang, w) => { const c = Math.cos(ang), s = Math.sin(ang), tx = x + c * len, ty = y - s * len, nx = -s * w, ny = -c * w, mx = x + c * len * .5, my = y - s * len * .5;
     return `M${f1(x)} ${f1(y)}Q${f1(mx + nx)} ${f1(my + ny)} ${f1(tx)} ${f1(ty)}Q${f1(mx - nx)} ${f1(my - ny)} ${f1(x)} ${f1(y)}Z`; };
   function fern(x, h, dir) {
+    stem(front, x - .8, x + .8);
     let d = '', px = x, py = 220; const n = 11;
     for (let i = 0; i <= n; i++) { const t = i / n, cx = x + dir * h * .35 * t * t, cy = 220 - h * t;
       d += `M${f1(px - .8)} ${f1(py)}L${f1(cx - .8)} ${f1(cy)}L${f1(cx + .8)} ${f1(cy)}L${f1(px + .8)} ${f1(py)}Z`;
@@ -429,15 +453,16 @@ function pluck(h, geo, opts = {}) {
       px = cx; py = cy; }
     return d;
   }
-  const broad = (x, h, dir) => `M${f1(x - 1)} 220L${f1(x - 1)} ${f1(220 - h * .45)}L${f1(x + 1)} ${f1(220 - h * .45)}L${f1(x + 1)} 220Z` + leaf(x, 220 - h * .4, h * .7, Math.PI / 2 - dir * .35, h * .2);
+  const broad = (x, h, dir) => (stem(front, x - 1, x + 1), `M${f1(x - 1)} 220L${f1(x - 1)} ${f1(220 - h * .45)}L${f1(x + 1)} ${f1(220 - h * .45)}L${f1(x + 1)} 220Z` + leaf(x, 220 - h * .4, h * .7, Math.PI / 2 - dir * .35, h * .2));
   function add(g, d, t) { const p = document.createElementNS(ns, 'path'); p.setAttribute('d', d); p.setAttribute('class', 'sw'); p.style.setProperty('--t', (5 + r() * 5).toFixed(1) + 's'); p.style.setProperty('--dl', (-r() * 6).toFixed(1) + 's'); g.appendChild(p); }
-  for (let x = -20; x < 1460; x += 34 + r() * 30) { let d = ''; for (let k = 0; k < 3; k++) d += blade(x + r() * 20, 40 + r() * 70, (r() - .5) * 40, 2 + r() * 2); add(back, d); }
+  for (let x = -20; x < 1460; x += 34 + r() * 30) { let d = ''; for (let k = 0; k < 3; k++) d += blade(x + r() * 20, 40 + r() * 70, (r() - .5) * 40, 2 + r() * 2, back); add(back, d); }
   for (let x = 10; x < 1460; x += 90 + r() * 80) {
     const kind = r();
     if (kind < .45) add(front, fern(x, 90 + r() * 80, r() < .5 ? -1 : 1));
     else if (kind < .75) add(front, broad(x, 70 + r() * 60, r() < .5 ? -1 : 1) + broad(x + 14, 50 + r() * 50, r() < .5 ? -1 : 1));
-    else { let d = ''; for (let k = 0; k < 5; k++) d += blade(x + r() * 26, 50 + r() * 70, (r() - .5) * 50, 1.6 + r() * 1.6); add(front, d); }
+    else { let d = ''; for (let k = 0; k < 5; k++) d += blade(x + r() * 26, 50 + r() * 70, (r() - .5) * 50, 1.6 + r() * 1.6, front); add(front, d); }
   }
+  for (const [g, d] of [[back, stems.back], [front, stems.front]]) { const p = document.createElementNS(ns, 'path'); p.setAttribute('d', d); g.prepend(p); }
   document.querySelector('.scene').appendChild(svg);
 })();
 
@@ -488,7 +513,7 @@ function pluck(h, geo, opts = {}) {
   const css = n => getComputedStyle(root).getPropertyValue(n).trim();
   const dark = () => getComputedStyle(root).colorScheme.includes('dark');
   const geo = (W, H) => W > 700 ? [W * 0.5, H * 0.46, Math.min(W * 0.4, H * 0.44)] : [W * 0.5, H * 0.47, Math.min(W * 0.46, H * 0.34)];
-  const h = Harmonograph({ canvas: document.getElementById('c'), color: () => css('--line'), alpha: () => dark() ? 0.45 : 0.375, width: 0.7, seconds: 26, center: geo });
+  const h = Harmonograph({ canvas: document.getElementById('c'), color: () => css('--line'), alpha: () => dark() ? 0.63 : 0.525, width: 0.7, seconds: 26, center: geo });
   h.start();
   pluck(h, geo, { z: 1, skip: 'a,button,.pal,main h1,main p,nav,.trail,.card' });
   palettePicker(() => h.start());
@@ -498,14 +523,13 @@ function pluck(h, geo, opts = {}) {
 
   const tr = document.getElementById('trail'), route = tr.querySelector('.route'), rv = tr.querySelector('.rv');
   const wps = [...tr.querySelectorAll('.wp')], card = document.getElementById('card');
-  let seen = false; try { seen = sessionStorage.getItem('trail') === '1'; sessionStorage.setItem('trail', '1'); } catch (e) {}
-  const WALK = seen ? 0.01 : 3;
+  const WALK = 3;
   tr.style.setProperty('--walk', WALK + 's');
   function layout() {
     const W = tr.clientWidth, H = tr.clientHeight, narrow = W < 520;
     const ys = [.7, .28, .7, .28, .7];
     const xs = narrow ? [.11, .3, .5, .7, .89] : [.07, .29, .5, .71, .93];
-    const pts = xs.map((x, i) => [x * W, ys[i] * H]);
+    const pts = xs.map((x, i) => [x * W, ys[i] * H]), gap = (xs[2] - xs[0]) * W;
     const amp = narrow ? 10 : 18;
     let d = `M${pts[0]}`;
     for (let i = 1; i < pts.length; i++) {
@@ -515,13 +539,15 @@ function pluck(h, geo, opts = {}) {
     route.setAttribute('d', d); rv.setAttribute('d', d);
     const len = route.getTotalLength(), segs = d.split(' C'), tmp = document.createElementNS('http://www.w3.org/2000/svg', 'path'), fr = [0];
     for (let i = 1; i < segs.length; i++) { tmp.setAttribute('d', segs.slice(0, i + 1).join(' C')); fr.push(tmp.getTotalLength() / len); }
-    rv.style.strokeDasharray = len; rv.style.strokeDashoffset = seen ? 0 : len;
+    rv.style.strokeDasharray = len; rv.style.strokeDashoffset = len;
     wps.forEach((w, i) => {
       const peak = (i === 0 ? pts[0][1] > pts[1][1] : i === pts.length - 1 ? pts[i][1] > pts[i - 1][1] : pts[i][1] > pts[i - 1][1]) ? 'dn' : 'up';
       w.style.setProperty('--x', pts[i][0] + 'px'); w.style.setProperty('--y', pts[i][1] + 'px');
       w.classList.remove('up', 'dn'); w.classList.add(peak);
-      w.style.setProperty('--d', (seen ? 0 : fr[i] * WALK - .12) + 's');
-      w.querySelector('.pin').setAttribute('aria-label', w.querySelector('.lbl').textContent);
+      w.style.setProperty('--d', (fr[i] * WALK - .12) + 's');
+      const lb = w.querySelector('.lbl');
+      w.querySelector('.pin').setAttribute('aria-label', lb.textContent);
+      w.style.setProperty('--lw', Math.min(lb.offsetWidth, gap - 16) + 'px'); w.style.setProperty('--lh', lb.offsetHeight + 'px');
     });
   }
   layout();
@@ -532,7 +558,7 @@ function pluck(h, geo, opts = {}) {
     cs.setProperty('--mx', (l + rr) / 2 + 'px'); cs.setProperty('--my', (t + b) / 2 + 'px');
     cs.setProperty('--mw', ((rr - l) / 2 + 60) / .62 + 'px'); cs.setProperty('--mh', ((b - t) / 2 + 40) / .62 + 'px');
   }
-  maskFit(); addEventListener('resize', maskFit); document.fonts && document.fonts.ready.then(maskFit);
+  maskFit(); addEventListener('resize', maskFit); document.fonts && document.fonts.ready.then(() => { maskFit(); layout(); });
   requestAnimationFrame(() => tr.classList.add('go'));
 
   let cur = null, hideT, focusT = 0;
