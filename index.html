@@ -495,27 +495,26 @@ function pluck(h, geo, opts = {}) {
   tr.style.setProperty('--walk', WALK + 's');
   function layout() {
     const W = tr.clientWidth, H = tr.clientHeight, narrow = W < 520;
-    const ys = [.5, .5, .5, .5, .5], bow = .12;
+    const ys = [.6, .6, .6, .6, .6], dip = .12 * H;
     const xs = narrow ? [.11, .3, .5, .7, .89] : [.07, .29, .5, .71, .93];
-    const pts = xs.map((x, i) => [x * W, ys[i] * H]), gap = (xs[2] - xs[0]) * W;
-    const hd = pts.map((p, i) => .45 * ((pts[Math.min(i + 1, pts.length - 1)][0] - pts[Math.max(i - 1, 0)][0]) / (i && i < pts.length - 1 ? 2 : 1)));
+    const pts = xs.map((x, i) => [x * W, ys[i] * H]), gap = Math.min(...xs.slice(1).map((x, i) => x - xs[i])) * W;
     let d = `M${pts[0]}`;
     for (let i = 1; i < pts.length; i++) {
       const [x0, y0] = pts[i - 1], [x1, y1] = pts[i];
-      const b = (i % 2 ? 1 : -1) * bow * H;
-      d += ` C${x0 + hd[i - 1]},${y0 + b} ${x1 - hd[i]},${y1 + b} ${x1},${y1}`;
+      const xm = (x0 + x1) / 2, k = (x1 - x0) / 4;
+      d += ` C${x0 + k},${y0} ${xm - k},${y0 + dip} ${xm},${y0 + dip} C${xm + k},${y0 + dip} ${x1 - k},${y1} ${x1},${y1}`;
     }
     route.setAttribute('d', d); rv.setAttribute('d', d);
     const len = route.getTotalLength(), segs = d.split(' C'), tmp = document.createElementNS('http://www.w3.org/2000/svg', 'path'), fr = [0];
-    for (let i = 1; i < segs.length; i++) { tmp.setAttribute('d', segs.slice(0, i + 1).join(' C')); fr.push(tmp.getTotalLength() / len); }
+    for (let i = 2; i < segs.length; i += 2) { tmp.setAttribute('d', segs.slice(0, i + 1).join(' C')); fr.push(tmp.getTotalLength() / len); }
     rv.style.strokeDasharray = len; rv.style.strokeDashoffset = len;
     P = pts; LEN = fr.map(f => f * len);
     wps.forEach((w, i) => {
-      const peak = i % 2 ? 'up' : 'dn';
+      const peak = 'up';
       w.style.setProperty('--x', pts[i][0] + 'px'); w.style.setProperty('--y', pts[i][1] + 'px');
       w.classList.remove('up', 'dn'); w.classList.add(peak);
       w.style.setProperty('--d', fr[i] * WALK + 's');
-      const lb = w.querySelector('.lbl');
+      const lb = w.querySelector('.lbl'); lb.style.maxWidth = Math.round(gap - 8) + 'px';
       w.querySelector('.pin').setAttribute('aria-label', lb.textContent);
       w.style.setProperty('--lw', Math.min(lb.offsetWidth, gap - 16) + 'px'); w.style.setProperty('--lh', lb.offsetHeight + 'px');
     });
