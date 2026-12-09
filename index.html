@@ -30,11 +30,9 @@
 <style>
   :root { --bg: #151a2b; --fg: #f4e7d1; --muted: #d4c7cb; --line: #f2c27c; --moss: #f0a57a; --accent: #ffb38a; --rule: #2f2f45; color-scheme: dark; }
   :root { --top: #121726; --ground: #171624; }
-  :root { --svh: 100svh; --lvh: 100lvh; }
+  :root { --svh: 100svh; --lvh: 100lvh; --ease: cubic-bezier(.2, .7, .2, 1); --spring: cubic-bezier(.3, 1.6, .5, 1); --t1: .12s; --t2: .2s; --t3: .32s; }
   html { background: var(--top) linear-gradient(var(--top) 0 50lvh, var(--ground) 50lvh) 0 0 / 100% 100000px no-repeat; }
   :root { --sky: linear-gradient(180deg, #121726 0%, #1b1d33 45%, #3b2840 68%, #8e4a3e 84%, #d98a4e 94%, #edb86a 100%); }
-  body { transition: background-color .6s, color .6s; }
-  @media (prefers-reduced-motion: reduce) { body { transition: none; } }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   .tint { position: fixed; left: 0; right: 0; height: 12px; z-index: 60; pointer-events: none; color: transparent; -webkit-background-clip: text; background-clip: text; }
   .tint-top { top: 0; background-color: var(--top); } .tint-bot { bottom: 0; background-color: var(--ground); }
@@ -52,13 +50,11 @@
   .tag { font-size: clamp(1.1rem, 2.2vw, 1.35rem); margin-top: .6rem; font-weight: 500; color: var(--moss); }
   .motto { margin-top: .5rem; font-style: italic; font-size: .88rem; color: var(--muted); }
   nav { margin-top: 1.3rem; display: flex; gap: .9rem; flex-wrap: wrap; justify-content: center; }
-  a { color: var(--fg); text-decoration: none; background: linear-gradient(var(--moss), var(--moss)) 0 100% / 100% 1px no-repeat; transition: background-size .3s, color .2s; padding-bottom: 1px; }
+  a { color: var(--fg); text-decoration: none; background: linear-gradient(var(--moss), var(--moss)) 0 100% / 100% 1px no-repeat; transition: background-size var(--t3) var(--ease), color var(--t2) var(--ease); padding-bottom: 1px; }
   a:hover { color: var(--line); background-size: 100% 2px; }
-  nav a.ic { position: relative; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border-radius: 50%; background: none; color: var(--fg); transition: transform .2s cubic-bezier(.3,1.6,.5,1), color .2s, background-color .2s; touch-action: manipulation; }
+  nav a.ic { position: relative; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border-radius: 50%; background: none; color: var(--fg); transition: transform var(--t2) var(--spring), color var(--t2) var(--ease), background-color var(--t2) var(--ease); touch-action: manipulation; }
   nav a.ic:hover, nav a.ic:focus-visible { transform: translateY(-2px); color: var(--moss); background-color: color-mix(in srgb, var(--fg) 7%, transparent); outline: none; }
   nav a.ic:focus-visible { box-shadow: 0 0 0 2px var(--moss); }
-  nav a.ic .em { position: absolute; top: 100%; left: 50%; transform: translate(-50%, -2px); white-space: nowrap; font-size: .74rem; color: var(--muted); opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
-  nav a.ic:not(.on):hover .em, nav a.ic:not(.on):focus-visible .em { opacity: 1; transform: translate(-50%, 2px); }
   .mailpop { min-width: 0; }
   .mailpop .addr { display: block; font-weight: 700; font-size: .86rem; user-select: text; -webkit-user-select: text; -webkit-touch-callout: default; }
   .mailpop .acts { display: flex; gap: .4rem; margin-top: .45rem; }
@@ -66,7 +62,7 @@
   .mailpop .acts > *:hover, .mailpop .acts > *:focus-visible { background: color-mix(in srgb, var(--bg) 26%, transparent); outline: none; }
   .mailpop .copy.ok { background: color-mix(in srgb, var(--bg) 30%, transparent); }
   nav a.ic.on { color: var(--moss); }
-  .fade { opacity: 0; transform: translateY(10px); transition: opacity .7s cubic-bezier(.2,.7,.2,1), transform .7s cubic-bezier(.2,.7,.2,1); }
+  .fade { opacity: 0; transform: translateY(10px); transition: opacity var(--t3) var(--ease), transform var(--t3) var(--ease); }
   .ready .fade { opacity: 1; transform: none; }
 
   .trail { position: relative; width: 100%; height: 170px; margin-top: 1.8rem; }
@@ -80,14 +76,14 @@
   .pin::before { content: ""; position: absolute; left: 50%; width: max(44px, calc(var(--lw, 40px) + 12px)); height: calc(42px + var(--lh, 16px)); transform: translateX(-50%); }
   .wp.dn .pin::before { top: -10px; } .wp.up .pin::before { bottom: -10px; }
   .pin:focus-visible { outline: 2px solid var(--moss); outline-offset: 2px; }
-  .pin i { position: relative; display: block; width: 11px; height: 11px; border-radius: 50%; background: var(--bg); border: 2px solid var(--fg); transition: transform .25s cubic-bezier(.3,1.7,.5,1), background .2s; }
+  .pin i { position: relative; display: block; width: 11px; height: 11px; border-radius: 50%; background: var(--bg); border: 2px solid var(--fg); transition: transform var(--t2) var(--spring), background-color var(--t2) var(--ease); }
   .wp.on .pin i, .pin:hover i { transform: scale(1.4); background: var(--fg); }
   .here .pin i, .wp.here.on .pin i, .here .pin:hover i { background: var(--accent); border-color: var(--accent); }
   .here .pin i::after { content: ""; position: absolute; inset: -2px; border-radius: 50%; border: 1.5px solid var(--accent); animation: ping 2.2s ease-out infinite; }
   @keyframes ping { from { transform: scale(1); opacity: .9; } to { transform: scale(3.2); opacity: 0; } }
   .lbl { position: absolute; left: 0; transform: translateX(-50%); width: max-content; max-width: 9rem; text-align: center; font-size: .8rem; font-weight: 600; letter-spacing: .01em; line-height: 1.2; pointer-events: none; }
   .wp.dn .lbl { top: 14px; } .wp.up .lbl { bottom: 14px; }
-  .trail.go .wp { animation: pop .45s cubic-bezier(.3,1.7,.5,1) both; animation-delay: var(--d, 0s); }
+  .trail.go .wp { animation: pop var(--t3) var(--spring) both; animation-delay: var(--d, 0s); }
   .trail.go .here .pin i::after { animation-delay: calc(var(--walk, 3s) + .3s); }
   @keyframes pop { from { opacity: 0; transform: scale(.4); } }
   @keyframes fadein { from { opacity: 0; } }
@@ -96,8 +92,8 @@
   ::selection { background: color-mix(in srgb, var(--moss) 30%, transparent); color: inherit; }
   .card { position: fixed; z-index: 30; left: 0; top: 0; width: max-content; min-width: 10rem; max-width: min(16rem, calc(100vw - 24px)); text-align: left; font-size: .8rem; line-height: 1.4; color: var(--bg); background: var(--fg); padding: .5rem .7rem .55rem; border-radius: .6rem; box-shadow: 0 6px 24px rgba(0,0,0,.18); opacity: 0; visibility: hidden; will-change: transform, opacity; text-shadow: none; }
   .card::after { content: ""; position: absolute; left: 0; width: 10px; height: 10px; background: inherit; transform: translateX(calc(var(--ax, 50%) - 50%)) rotate(45deg); border-radius: 2px; }
-  .traveler { position: fixed; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px 3px color-mix(in srgb, var(--accent) 55%, transparent); opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 31; will-change: transform; }
-  .traveler.go { opacity: 1; transition-duration: .05s; }
+  .traveler { position: fixed; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px 3px color-mix(in srgb, var(--accent) 55%, transparent); opacity: 0; scale: .4; filter: blur(1.5px); transition: opacity var(--t2) var(--ease), scale var(--t2) var(--ease), filter var(--t2) var(--ease); pointer-events: none; z-index: 31; will-change: transform; }
+  .traveler.go { opacity: 1; scale: 1; filter: none; transition-duration: var(--t1); }
   .card.below::after { top: -4px; } .card.above::after { bottom: -4px; }
   .card::before { content: ""; position: absolute; left: 0; right: 0; height: 14px; }
   .card.below::before { top: -14px; } .card.above::before { bottom: -14px; }
@@ -124,16 +120,16 @@
   [data-theme=light] .sc-sunset .sun { fill: #ffcf8a; opacity: .95; filter: blur(3px); animation: none; transform: translate(-20px, -64px); }
   [data-theme=light] .sc-sunset .ridge1 { fill: #c8bfd4; } [data-theme=light] .sc-sunset .ridge2 { fill: #a3a2bb; }
   [data-theme=light] .sc .stars circle { animation: none; opacity: 0; }
-  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .45s; animation-timing-function: ease; }
-  .thm { position: fixed; top: calc(14px + env(safe-area-inset-top)); right: calc(10px + env(safe-area-inset-right)); z-index: 55; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; color: var(--muted); cursor: pointer; transition: color .2s, background-color .2s; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: var(--t3); animation-timing-function: var(--ease); }
+  .thm { position: fixed; top: calc(14px + env(safe-area-inset-top)); right: calc(10px + env(safe-area-inset-right)); z-index: 55; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; color: var(--muted); cursor: pointer; transition: color var(--t2) var(--ease), background-color var(--t2) var(--ease); }
   .thm:hover, .thm:focus-visible { color: var(--fg); background: color-mix(in srgb, var(--fg) 8%, transparent); outline: none; }
   .thm:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
   .thm svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
   .thm svg:not(.on) { display: none; }
-  .thm .tl { position: absolute; right: 100%; top: 50%; transform: translate(-4px, -50%); white-space: nowrap; font-size: .74rem; font-weight: 600; color: var(--muted); opacity: 0; pointer-events: none; transition: opacity .15s; }
+  .thm .tl { position: absolute; right: 100%; top: 50%; transform: translate(-4px, -50%); white-space: nowrap; font-size: .74rem; font-weight: 600; color: var(--muted); opacity: 0; pointer-events: none; transition: opacity var(--t1) var(--ease); }
   .thm:hover .tl, .thm:focus-visible .tl { opacity: 1; }
   @media (hover: none) { .thm:hover .tl { opacity: 0; } }
-  .pluckhint { position: fixed; left: 0; top: 0; z-index: 56; pointer-events: none; font-size: .72rem; font-weight: 600; letter-spacing: .01em; color: var(--muted); white-space: nowrap; opacity: 0; transition: opacity .18s; }
+  .pluckhint { position: fixed; left: 0; top: 0; z-index: 56; pointer-events: none; font-size: .72rem; font-weight: 600; letter-spacing: .01em; color: var(--muted); white-space: nowrap; opacity: 0; transition: opacity var(--t2) var(--ease); }
   .pluckhint.on { opacity: .9; }
 
   @media (max-width: 700px) {
@@ -198,7 +194,7 @@
   <nav class="fade">
     <a class="ic" href="https://github.com/spennyp" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg></a>
     <a class="ic" href="https://www.linkedin.com/in/spencerjperkins/" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg></a>
-    <a class="ic" href="mailto:hello@spencerperkins.me" aria-label="Email hello@spencerperkins.me" title="hello@spencerperkins.me"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span class="em" aria-hidden="true">hello@spencerperkins.me</span></a>
+    <a class="ic" href="mailto:hello@spencerperkins.me" aria-label="Email" title="Email"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></a>
   </nav>
 </main>
 <div class="card" id="card" role="tooltip"></div>
@@ -232,7 +228,7 @@ function harmPos(p, t) {
 function Harmonograph(opts) {
   const cv = opts.canvas, ctx = cv.getContext('2d');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let W, H, p, t, prev, raf, steps, geo, layers;
+  let W, H, p, t, prev, raf, steps, geo, layers, lt = 0;
   const self = { params: null };
   function size() {
     const dpr = Math.min(devicePixelRatio || 1, 2);
@@ -248,7 +244,7 @@ function Harmonograph(opts) {
     p = harmParams(force); self.params = p;
     layers = [p];
     for (let i = 1; i < n; i++) { const q = structuredClone(p); q.x[1][2] += i * 2.1; q.y[1][2] -= i * 1.3; q.x[0][1] += i * 0.002; layers.push(q); }
-    t = 0; prev = layers.map(q => pt(q, 0));
+    t = 0; lt = 0; prev = layers.map(q => pt(q, 0));
     steps = reduced ? Infinity : Math.ceil(p.tEnd / p.dt / ((opts.seconds || 30) * 60));
     ctx.lineWidth = opts.width || 0.7; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     opts.onStart && opts.onStart(p);
@@ -257,12 +253,13 @@ function Harmonograph(opts) {
   function loop() {
     const cols = opts.colors ? opts.colors() : [opts.color()];
     ctx.globalAlpha = typeof opts.alpha === 'function' ? opts.alpha() : opts.alpha;
+    const now = performance.now(), lim = steps * Math.min(1.5, lt ? Math.max(1, (now - lt) / 16.7) : 1); lt = now;
     let n = 0, t0 = t;
     layers.forEach((q, i) => {
       let tt = t0; n = 0;
       ctx.strokeStyle = cols[i % cols.length];
       ctx.beginPath(); ctx.moveTo(prev[i][0], prev[i][1]);
-      while (n < steps && tt < q.tEnd) { tt += q.dt; prev[i] = pt(q, tt); ctx.lineTo(prev[i][0], prev[i][1]); n++; }
+      while (n < lim && tt < q.tEnd) { tt += q.dt; prev[i] = pt(q, tt); ctx.lineTo(prev[i][0], prev[i][1]); n++; }
       ctx.stroke(); t = tt;
     });
     self.pen = prev[0]; self.progress = t / p.tEnd;
@@ -271,27 +268,28 @@ function Harmonograph(opts) {
   self.finish = () => { steps = 1e9; };
   size();
   addEventListener('resize', () => { const w = W; size(); if (Math.abs(w - W) > 40 || !opts.keepOnResize) self.start(); });
-  document.addEventListener('themechange', () => { self.start(); self.finish(); });
+  document.addEventListener('themechange', () => { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'source-in'; ctx.globalAlpha = 1; ctx.fillStyle = opts.color(); ctx.fillRect(0, 0, cv.width, cv.height); ctx.restore(); });
   return self;
 }
 /* A soft warm light follows the pointer and catches the lines (and stars) under it. */
 function pointerLight(src, busy) {
   if (!matchMedia('(hover: hover) and (pointer: fine)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const cv = document.createElement('canvas'), ctx = cv.getContext('2d'), R = 180, root = document.documentElement;
-  cv.setAttribute('aria-hidden', 'true'); cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1';
+  cv.setAttribute('aria-hidden', 'true'); cv.style.cssText = `position:fixed;left:0;top:0;width:${2 * R}px;height:${2 * R}px;pointer-events:none;z-index:1;will-change:transform`;
   document.body.appendChild(cv);
   const stars = [...document.querySelectorAll('.sc .stars circle')];
   let W, H, d, pts = [], tx = 0, ty = 0, x = 0, y = 0, on = false, raf = 0, last = 0, warm, dark;
   const tone = () => { dark = root.dataset.theme !== 'light'; warm = dark ? '255,214,160' : '255,150,80'; };
-  function size() { d = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = Math.round(W * d); cv.height = Math.round(H * d); pts = stars.map(s => { const r = s.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }); wake(); }
+  function size() { d = 1; W = innerWidth; H = innerHeight; cv.width = cv.height = Math.round(2 * R * d); pts = stars.map(s => { const r = s.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }); wake(); }
   function wake() { if (!raf) { last = 0; raf = requestAnimationFrame(frame); } }
   function frame(now) {
     raf = 0; const dt = last ? Math.min(.05, (now - last) / 1000) : .016; last = now;
     const k = 1 - Math.exp(-dt * 9); x += (tx - x) * k; y += (ty - y) * k;
-    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.setTransform(d, 0, 0, d, 0, 0); ctx.clearRect(0, 0, 2 * R, 2 * R);
+    cv.style.transform = `translate3d(${x - R}px, ${y - R}px, 0)`; cv.style.visibility = on ? 'visible' : 'hidden';
     if (on) {
       const s = src.width / W, x0 = Math.max(0, x - R), y0 = Math.max(0, y - R), w = Math.min(W, x + R) - x0, h = Math.min(H, y + R) - y0;
-      ctx.setTransform(d, 0, 0, d, 0, 0);
+      ctx.translate(R - x, R - y);
       if (w > 0 && h > 0) ctx.drawImage(src, x0 * s, y0 * s, w * s, h * s, x0, y0, w, h);
       const g = (a, r) => { const q = ctx.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, `rgba(${warm},${a})`); q.addColorStop(1, `rgba(${warm},0)`); return q; };
       ctx.globalCompositeOperation = 'source-in'; ctx.fillStyle = g(dark ? .9 : .75, R); ctx.fillRect(x - R, y - R, 2 * R, 2 * R);
@@ -346,27 +344,29 @@ function pluck(h, geo, opts = {}) {
   function size() { const d = Math.min(devicePixelRatio || 1, 2), r = pc.getBoundingClientRect(); W = r.width; H = r.height; ox = r.left; oy = r.top; pc.width = Math.round(W * d); pc.height = Math.round(H * d); px.setTransform(pc.width / W, 0, 0, pc.height / H, 0, 0); }
   size(); addEventListener('resize', size);
   const hint = document.createElement('div'); hint.className = 'pluckhint'; hint.setAttribute('aria-hidden', 'true'); hint.textContent = 'release to pluck'; document.body.appendChild(hint);
-  let hintT = 0, hinted = false, touch = false, seen = 0; try { seen = +sessionStorage.getItem('plucks') || 0; } catch (e) {}
-  const moveHint = e => { hint.style.transform = touch ? `translate(${e.clientX}px, ${e.clientY - 56}px) translateX(-50%)` : `translate(${e.clientX + 16}px, ${e.clientY + 14}px)`; };
+  let hintT = 0, hinted = false, touch = false, raf = 0, seen = 0; try { seen = +sessionStorage.getItem('plucks') || 0; } catch (e) {}
+  const moveHint = e => { hint.style.transform = touch ? `translate(${e.clientX}px, ${e.clientY - 48}px) translate(-50%, -100%)` : `translate(${e.clientX + 16}px, ${e.clientY + 14}px)`; };
   const endHint = () => { clearTimeout(hintT); if (hinted) { hinted = false; hint.classList.remove('on'); try { sessionStorage.setItem('plucks', ++seen); } catch (e) {} } };
+  const wake = () => { if (!raf) raf = requestAnimationFrame(draw); };
   addEventListener('pointerdown', e => {
     if (e.button || e.target.closest(skip)) return;
     e.preventDefault(); drag = [e.clientX - ox, e.clientY - oy];
-    if (seen < 2) { touch = e.pointerType === 'touch'; moveHint(e); clearTimeout(hintT); hintT = setTimeout(() => { if (drag) { hinted = true; hint.classList.add('on'); } }, 150); }
+    if (seen < 2) { touch = e.pointerType === 'touch'; moveHint(e); clearTimeout(hintT); hintT = setTimeout(() => { if (drag) { hinted = true; hint.classList.add('on'); } }, 250); }
+    wake();
   });
-  addEventListener('pointermove', e => { if (drag) { drag = [e.clientX - ox, e.clientY - oy]; moveHint(e); } });
+  addEventListener('pointermove', e => { if (drag) { drag = [e.clientX - ox, e.clientY - oy]; moveHint(e); wake(); } });
   addEventListener('pointerup', () => {
     endHint();
     if (!drag) return;
     const [cx, cy, s] = geo(W, H), dx = drag[0] - cx, dy = drag[1] - cy;
     const f = opts.force ? opts.force() : {};
     h.start(Object.assign({}, f, { phase: Math.atan2(dy, dx), amp: Math.max(0.25, Math.min(1.2, Math.hypot(dx, dy) / s)) }));
-    snap = { x: drag[0], y: drag[1], t: performance.now() }; drag = null;
+    snap = { x: drag[0], y: drag[1], t: performance.now() }; drag = null; wake();
   });
-  addEventListener('pointercancel', () => { drag = null; endHint(); });
+  addEventListener('pointercancel', () => { drag = null; endHint(); wake(); });
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  (function draw(now) {
-    px.clearRect(0, 0, W, H);
+  function draw(now) {
+    raf = 0; px.clearRect(0, 0, W, H);
     const [cx, cy] = geo(W, H);
     let p = drag && { x: drag[0], y: drag[1], k: 1 };
     if (!p && snap && !reduced) { const k = Math.max(0, 1 - (now - snap.t) / 450); if (k > 0) { const e = k * k * Math.cos((1 - k) * 12); p = { x: cx + (snap.x - cx) * e, y: cy + (snap.y - cy) * e, k }; } }
@@ -377,8 +377,8 @@ function pluck(h, geo, opts = {}) {
       px.beginPath(); px.arc(cx, cy, 2.5, 0, 7); px.fill();
       px.beginPath(); px.arc(p.x, p.y, 6, 0, 7); px.fill();
     }
-    requestAnimationFrame(draw);
-  })(performance.now());
+    if (p) wake();
+  }
 }
 
 (() => {
@@ -438,7 +438,8 @@ function pluck(h, geo, opts = {}) {
   let cur = null, pinned = false, hideT, intentT, focusT = 0, anim = 0, st = { x: 0, y: 0, s: 1, o: 0 }, cw = 0, ch = 0;
   const reduceMo = matchMedia('(prefers-reduced-motion: reduce)');
   const trav = document.createElement('i'); trav.className = 'traveler'; trav.setAttribute('aria-hidden', 'true'); document.body.appendChild(trav);
-  const zap = t => 1 - Math.pow(1 - t, 4), out = t => 1 - Math.pow(1 - t, 3);
+  const zap = t => 1 - Math.pow(1 - t, 4), out = t => 1 - Math.pow(1 - t, 3), inn = t => t * t;
+  let shown = null;
   function dot(i) { const r = tr.getBoundingClientRect(); return [r.left + P[i][0], r.top + P[i][1]]; }
   function measure() { card.style.transform = 'none'; cw = card.offsetWidth; ch = card.offsetHeight; }
   function anchor(w) {
@@ -463,12 +464,12 @@ function pluck(h, geo, opts = {}) {
   }
   function fill(w) { card.innerHTML = '<div class="ci">' + w.querySelector('.tip').innerHTML + '</div>'; measure(); }
   function mark(w) { wps.forEach(x => { x.classList.toggle('on', x === w); x.querySelector('.pin').setAttribute('aria-expanded', x === w); }); }
-  function open(w, ms = 140) {
+  function open(w, ms = 200) {
     clearTimeout(hideT); clearTimeout(intentT);
     if (cur === w && st.o === 1) return;
-    cur = w; mark(w); fill(w); if (!trip) trav.classList.remove('go');
-    const a = anchor(w), [px, py] = dot(a.i), s0 = cur === w && st.o > 0 ? st.s : .15;
-    tween(ms, t => { const e = out(t); render(px, py, a.off, a.up, s0 + (1 - s0) * e, Math.min(1, t * 2.2)); });
+    const same = shown === w && st.o > 0; cur = shown = w; mark(w); if (!same) fill(w); if (!trip) trav.classList.remove('go');
+    const a = anchor(w), [px, py] = dot(a.i), s0 = same ? st.s : .15, o0 = same ? st.o : 0;
+    tween(ms, t => { const e = out(t); render(px, py, a.off, a.up, s0 + (1 - s0) * e, o0 + (1 - o0) * Math.min(1, t * 2.2)); });
   }
   function close(now) {
     clearTimeout(hideT);
@@ -476,7 +477,7 @@ function pluck(h, geo, opts = {}) {
       if (trip) { const o = trip.opened; stopTrip(); if (!o) { pinned = false; mark(null); return; } }
       if (!cur) return;
       const s0 = st.s, o0 = st.o, { px, py, off, up } = st; pinned = false; mark(null); const was = cur; cur = null;
-      tween(200, t => { const e = t * t; render(px, py, off, up, s0 + (.15 - s0) * e, o0 * (1 - t)); });
+      tween(120, t => { const e = inn(t); render(px, py, off, up, s0 + (.15 - s0) * e, o0 * (1 - t)); });
       if (document.activeElement && was.contains(document.activeElement) && now === 'esc') document.activeElement.blur();
     };
     now ? go() : (hideT = setTimeout(go, 150));
@@ -493,7 +494,7 @@ function pluck(h, geo, opts = {}) {
   }
   function shut() {
     const s0 = st.s, o0 = st.o, { px, py, off, up } = st; cur = null;
-    tween(120, t => { const e = 1 - (1 - t) * (1 - t); render(px, py, off, up, s0 + (.15 - s0) * e, o0 * (1 - e)); });
+    tween(120, t => { const e = inn(t); render(px, py, off, up, s0 + (.15 - s0) * e, o0 * (1 - t)); });
   }
   function place(L) { const r = tr.getBoundingClientRect(), p = route.getPointAtLength(L); trav.style.transform = `translate3d(${r.left + p.x}px, ${r.top + p.y}px, 0)`; }
   function run() {
@@ -501,10 +502,10 @@ function pluck(h, geo, opts = {}) {
     const L0 = trip.L, L1 = LEN[trip.dest], total = LEN[LEN.length - 1] || 1, ms = 220 + 160 * Math.min(1, Math.abs(L1 - L0) / total), t0 = performance.now();
     const tick = now => {
       if (!trip) return;
-      const t = Math.min(1, (now - t0) / ms); trip.L = L0 + (L1 - L0) * zap(t); place(trip.L);
-      if (t >= .7 && !trip.opened) { trip.opened = true; cur = null; st.o = 0; open(wps[trip.dest], 160); }
+      const t = Math.max(0, Math.min(1, (now - t0) / ms)); trip.L = L0 + (L1 - L0) * zap(t); place(trip.L);
+      if (t >= .7 && !trip.opened) { trip.opened = true; cur = null; open(wps[trip.dest]); }
       if (t < 1) { trip.raf = requestAnimationFrame(tick); return; }
-      trip = null; trav.classList.remove('go');
+      const [ex, ey] = dot(trip.dest); trav.style.transform = `translate3d(${ex}px, ${ey}px, 0)`; trip = null; trav.classList.remove('go');
     };
     trip.raf = requestAnimationFrame(tick);
   }
@@ -556,8 +557,8 @@ function pluck(h, geo, opts = {}) {
     const tick = now => { const t = Math.min(1, (now - t0) / ms), e = to ? 1 - Math.pow(1 - t, 3) : t * t; s = s0 + (s1 - s0) * e; o = o0 + (o1 - o0) * Math.min(1, to ? t * 2.2 : t); paint(); if (t < 1) raf = requestAnimationFrame(tick); };
     raf = requestAnimationFrame(tick);
   }
-  function show() { if (open) return; open = true; pop.style.transform = 'none'; geom(); link.setAttribute('aria-expanded', 'true'); link.classList.add('on'); anim(true, 220); }
-  function hide(refocus) { if (!open) return; open = false; link.setAttribute('aria-expanded', 'false'); link.classList.remove('on'); anim(false, 180); if (refocus) link.focus(); }
+  function show() { if (open) return; open = true; pop.style.transform = 'none'; geom(); link.setAttribute('aria-expanded', 'true'); link.classList.add('on'); anim(true, 200); }
+  function hide(refocus) { if (!open) return; open = false; link.setAttribute('aria-expanded', 'false'); link.classList.remove('on'); anim(false, 120); if (refocus) link.focus(); }
   link.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); open ? hide() : show(); });
   async function copy() {
     let ok = false;
