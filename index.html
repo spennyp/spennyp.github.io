@@ -100,7 +100,6 @@
   html:not(.done) .here .pin i::after { animation: none; opacity: 0; }
   .done .trail.go .here .pin i::after { animation-delay: 0s; }
   .trail:not(.go) .wp { opacity: 0; }
-  .reset *, .reset { transition: none !important; }
   .tag.typed span { opacity: 0; } .tag.typed span.on { opacity: 1; }
   .tag.typed span.cur { position: relative; }
   .tag.typed span.cur::after { content: ""; position: absolute; left: 100%; top: .12em; bottom: .08em; width: 2px; margin-left: 1px; background: currentColor; animation: caret 1s steps(1) infinite; transition: opacity var(--t3) var(--ease); }
@@ -245,7 +244,7 @@
     <div class="wp"><button class="pin" aria-expanded="false" aria-controls="card"><i></i></button><span class="lbl">Paperclip Labs</span><div class="tip"><div class="hd"><a href="https://paperclip.xyz">Paperclip Labs</a><span class="when">2021–2026</span></div><p>Co-founded a crypto design and development agency</p></div></div>
     <div class="wp here"><button class="pin" aria-expanded="false" aria-controls="card"><i></i></button><span class="lbl">Morpho</span><div class="tip"><div class="hd"><a href="https://morpho.org">Morpho</a><span class="when">2026–now</span></div><p>Building the open credit network</p></div></div>
   </div>
-  <p class="motto in">It&rsquo;s about the journey, not the destination.</p>
+  <p class="motto in">Enjoying the journey</p>
   <nav>
     <a class="ic in" href="https://github.com/spennyp" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg></a>
     <a class="ic in" href="https://www.linkedin.com/in/spencerjperkins/" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg></a>
@@ -509,41 +508,29 @@ function pluck(h, geo, opts = {}) {
     cs.setProperty('--mw', ((rr - l) / 2 + 60) / .62 + 'px'); cs.setProperty('--mh', ((b - t) / 2 + 40) / .62 + 'px');
   }
   maskFit(); addEventListener('resize', maskFit); document.fonts && document.fonts.ready.then(() => { maskFit(); layout(); });
-  const tag = document.querySelector('.tag'), text = tag.textContent, timers = [];
-  let typed = false;
-  function mode(m) {
-    typed = m === 'type'; tag.className = typed ? 'tag typed' : 'tag in';
-    if (typed) { tag.setAttribute('aria-label', text); tag.innerHTML = [...text].map(c => `<span aria-hidden="true">${c}</span>`).join(''); } else { tag.removeAttribute('aria-label'); tag.textContent = text; }
-  }
-  mode(new URLSearchParams(location.search).get('intro'));
+  const tag = document.querySelector('.tag'), text = tag.textContent;
+  tag.className = 'tag typed'; tag.setAttribute('aria-label', text); tag.innerHTML = [...text].map(c => `<span aria-hidden="true">${c}</span>`).join('');
   function type() {
     const cs = [...tag.children]; let i = 0;
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) { cs.forEach(c => c.classList.add('on')); return; }
     tag.classList.add('typing');
-    const t = setInterval(() => { if (!cs[i]) return clearInterval(t); cs[i - 1] && cs[i - 1].classList.remove('cur'); cs[i].classList.add('on', 'cur'); if (++i === cs.length) { clearInterval(t); timers.push(setTimeout(() => tag.classList.add('done'), 400)); } }, 58); timers.push(t);
+    const t = setInterval(() => { cs[i - 1] && cs[i - 1].classList.remove('cur'); cs[i].classList.add('on', 'cur'); if (++i === cs.length) { clearInterval(t); setTimeout(() => tag.classList.add('done'), 400); } }, 58);
   }
   const h1 = document.querySelector('main h1'), motto = document.querySelector('.motto'), icons = [...document.querySelectorAll('nav a.ic'), document.querySelector('.thm')], beats = [];
-  const at = (s, f) => timers.push(setTimeout(f, s * 1000));
+  const at = (s, f) => setTimeout(f, s * 1000);
   const finish = () => { beats.forEach(e => e.classList.remove('past')); root.classList.add('done'); };
   function intro() {
     root.classList.add('ready');
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { [h1, tag, motto, ...icons].forEach(e => e.classList.add('show')); if (typed) type(); tr.classList.add('go'); finish(); return; }
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { [h1, motto, ...icons].forEach(e => e.classList.add('show')); type(); tr.classList.add('go'); finish(); return; }
     const REST = .3, beat = (s, els, du) => at(s, () => { beats.forEach(e => e.classList.add('past')); els.forEach(e => { e.style.setProperty('--du', du + 's'); e.classList.add('show'); }); beats.push(...els); });
     let t = .14;
     beat(t, [h1], 1); t += 1 + REST;
-    if (typed) { at(t, () => { beats.forEach(e => e.classList.add('past')); beats.push(tag); type(); }); t += (text.length - 1) * .058 + .4 + .32 + REST; }
-    else { beat(t, [tag], .9); t += .9 + REST; }
-    beat(t, [motto], .9); t += .9 + REST;
+    at(t, () => { beats.forEach(e => e.classList.add('past')); beats.push(tag); type(); }); t += (text.length - 1) * .058 + .4 + .32 + REST;
     at(t, () => { beats.forEach(e => e.classList.add('past')); tr.classList.add('go'); beats.push(tr); }); t += WALK + REST;
+    beat(t, [motto], .9); t += .9 + REST;
     icons.forEach((e, i) => beat(t + Math.min(i, 2) * .08, [e], .7)); t += .16 + .7;
     at(t + .1, finish);
   }
-  addEventListener('message', e => {
-    if (e.origin !== location.origin || !e.data || e.data.replay == null) return;
-    timers.splice(0).forEach(t => { clearTimeout(t); clearInterval(t); });
-    root.classList.add('reset'); root.classList.remove('ready', 'done'); tr.classList.remove('go', 'past'); [h1, motto, ...icons].forEach(x => { x.classList.remove('show', 'past'); x.style.removeProperty('--du'); }); beats.length = 0; mode(e.data.replay); void root.offsetWidth; root.classList.remove('reset');
-    h.start(); requestAnimationFrame(intro);
-  });
   Promise.race([document.fonts && document.fonts.ready, new Promise(r => setTimeout(r, 200))]).then(() => requestAnimationFrame(intro));
 
   let cur = null, pinned = false, hideT, intentT, focusT = 0, anim = 0, st = { x: 0, y: 0, s: 1, o: 0 }, cw = 0, ch = 0;
