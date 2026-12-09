@@ -95,6 +95,7 @@
     opacity: .001; translate: 0 10px; transition: var(--in); }
   .ready .in { opacity: 1; translate: none; }
   .trail:not(.go) .wp { opacity: 0; }
+  .reset *, .reset { transition: none !important; }
   .tag.typed span { opacity: 0; } .tag.typed span.on { opacity: 1; }
   .tag.typed span.cur { position: relative; }
   .tag.typed span.cur::after { content: ""; position: absolute; left: 100%; top: .12em; bottom: .08em; width: 2px; margin-left: 1px; background: currentColor; animation: caret 1s steps(1) infinite; transition: opacity var(--t3) var(--ease); }
@@ -501,15 +502,26 @@ function pluck(h, geo, opts = {}) {
     cs.setProperty('--mw', ((rr - l) / 2 + 60) / .62 + 'px'); cs.setProperty('--mh', ((b - t) / 2 + 40) / .62 + 'px');
   }
   maskFit(); addEventListener('resize', maskFit); document.fonts && document.fonts.ready.then(() => { maskFit(); layout(); });
-  const typed = new URLSearchParams(location.search).get('intro') === 'type', tag = document.querySelector('.tag');
-  if (typed) { tag.setAttribute('aria-label', tag.textContent); tag.classList.remove('in'); tag.classList.add('typed'); tag.innerHTML = [...tag.textContent].map(c => `<span aria-hidden="true">${c}</span>`).join(''); }
+  const tag = document.querySelector('.tag'), text = tag.textContent, timers = [];
+  let typed = false;
+  function mode(m) {
+    typed = m === 'type'; tag.className = typed ? 'tag typed' : 'tag in';
+    if (typed) { tag.setAttribute('aria-label', text); tag.innerHTML = [...text].map(c => `<span aria-hidden="true">${c}</span>`).join(''); } else { tag.removeAttribute('aria-label'); tag.textContent = text; }
+  }
+  mode(new URLSearchParams(location.search).get('intro'));
   function type() {
     const cs = [...tag.children]; let i = 0;
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) { cs.forEach(c => c.classList.add('on')); return; }
     tag.classList.add('typing');
-    const t = setInterval(() => { cs[i - 1] && cs[i - 1].classList.remove('cur'); cs[i].classList.add('on', 'cur'); if (++i === cs.length) { clearInterval(t); setTimeout(() => tag.classList.add('done'), 1400); } }, 45);
+    const t = setInterval(() => { if (!cs[i]) return clearInterval(t); cs[i - 1] && cs[i - 1].classList.remove('cur'); cs[i].classList.add('on', 'cur'); if (++i === cs.length) { clearInterval(t); timers.push(setTimeout(() => tag.classList.add('done'), 1400)); } }, 45); timers.push(t);
   }
-  const intro = () => { const rm = matchMedia('(prefers-reduced-motion: reduce)').matches; root.classList.add('ready'); setTimeout(() => tr.classList.add('go'), rm ? 0 : 2640); if (typed) setTimeout(type, rm ? 0 : 1140); };
+  const intro = () => { const rm = matchMedia('(prefers-reduced-motion: reduce)').matches; root.classList.add('ready'); timers.push(setTimeout(() => tr.classList.add('go'), rm ? 0 : 2640)); if (typed) timers.push(setTimeout(type, rm ? 0 : 1140)); };
+  addEventListener('message', e => {
+    if (e.origin !== location.origin || !e.data || e.data.replay == null) return;
+    timers.splice(0).forEach(t => { clearTimeout(t); clearInterval(t); });
+    root.classList.add('reset'); root.classList.remove('ready'); tr.classList.remove('go'); mode(e.data.replay); void root.offsetWidth; root.classList.remove('reset');
+    h.start(); requestAnimationFrame(intro);
+  });
   Promise.race([document.fonts && document.fonts.ready, new Promise(r => setTimeout(r, 200))]).then(() => requestAnimationFrame(intro));
 
   let cur = null, pinned = false, hideT, intentT, focusT = 0, anim = 0, st = { x: 0, y: 0, s: 1, o: 0 }, cw = 0, ch = 0;
