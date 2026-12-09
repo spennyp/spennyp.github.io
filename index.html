@@ -354,13 +354,13 @@ function pointerLight(src, busy, skip) {
   cv.setAttribute('aria-hidden', 'true'); cv.style.cssText = `position:fixed;left:0;top:0;width:${2 * R}px;height:${2 * R}px;pointer-events:none;z-index:1;will-change:transform;transition:opacity .3s cubic-bezier(.23,1,.32,1)`;
   src.parentElement.appendChild(cv);
   const stars = [...document.querySelectorAll('.sc .stars circle')];
-  let W, H, d, pts = [], tx = 0, ty = 0, x = 0, y = 0, on = false, raf = 0, last = 0, warm, dark;
-  const tone = () => { dark = root.dataset.theme !== 'light'; warm = dark ? '255,214,160' : '255,150,80'; };
+  let W, H, d, pts = [], tx = 0, ty = 0, x = 0, y = 0, on = false, raf = 0, last = 0, warm, dark, dim = 1, dimT = 1;
+  const tone = () => { dark = root.dataset.theme !== 'light'; const v = dark ? getComputedStyle(root).getPropertyValue('--s4').trim() : '', c = v.startsWith('#') ? v.slice(1).match(/../g).map(h => parseInt(h, 16)) : (v.match(/[\d.]+/g) || []).slice(0, 3); warm = dark ? (c.length === 3 ? c.join(',') : '217,138,78') : '255,150,80'; };
   function size() { d = 1; W = innerWidth; H = innerHeight; cv.width = cv.height = Math.round(2 * R * d); pts = stars.map(s => { const r = s.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }); wake(); }
   function wake() { if (!raf) { last = 0; raf = requestAnimationFrame(frame); } }
   function frame(now) {
     raf = 0; const dt = last ? Math.min(.05, (now - last) / 1000) : .016; last = now;
-    const k = 1 - Math.exp(-dt * 9); x += (tx - x) * k; y += (ty - y) * k;
+    const k = 1 - Math.exp(-dt * 9); x += (tx - x) * k; y += (ty - y) * k; dim += (dimT - dim) * (1 - Math.exp(-dt * 15));
     ctx.setTransform(d, 0, 0, d, 0, 0); ctx.clearRect(0, 0, 2 * R, 2 * R);
     cv.style.transform = `translate3d(${x - R}px, ${y - R}px, 0)`; cv.style.visibility = on ? 'visible' : 'hidden';
     if (on) {
@@ -368,15 +368,18 @@ function pointerLight(src, busy, skip) {
       ctx.translate(R - x, R - y);
       if (w > 0 && h > 0) ctx.drawImage(src, x0 * s, y0 * s, w * s, h * s, x0, y0, w, h);
       const g = (a, r) => { const q = ctx.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, `rgba(${warm},${a})`); q.addColorStop(1, `rgba(${warm},0)`); return q; };
-      ctx.globalCompositeOperation = 'source-in'; ctx.fillStyle = g(dark ? .9 : .75, R); ctx.fillRect(x - R, y - R, 2 * R, 2 * R);
-      ctx.globalCompositeOperation = 'destination-over'; ctx.fillStyle = g(dark ? .07 : .09, R); ctx.fillRect(x - R, y - R, 2 * R, 2 * R);
+      ctx.globalCompositeOperation = 'source-in'; ctx.fillStyle = g((dark ? .9 : .75) * dim, R); ctx.fillRect(x - R, y - R, 2 * R, 2 * R);
+      const ms = src.parentElement.style, mx = parseFloat(ms.getPropertyValue('--mx')), my = parseFloat(ms.getPropertyValue('--my')), mw = parseFloat(ms.getPropertyValue('--mw')), mh = parseFloat(ms.getPropertyValue('--mh'));
+      if (mw && mh) { ctx.save(); ctx.translate(mx, my); ctx.scale(1, mh / mw); const q = ctx.createRadialGradient(0, 0, 0, 0, 0, mw); q.addColorStop(0, 'rgba(0,0,0,.14)'); q.addColorStop(.62, 'rgba(0,0,0,.14)'); q.addColorStop(1, '#000'); ctx.globalCompositeOperation = 'destination-in'; ctx.fillStyle = q; ctx.fillRect(-mw * 4, -mw * 4, mw * 8, mw * 8); ctx.restore(); }
+      ctx.globalCompositeOperation = 'destination-over'; ctx.fillStyle = g((dark ? .07 : .09) * dim, R); ctx.fillRect(x - R, y - R, 2 * R, 2 * R);
       ctx.globalCompositeOperation = 'source-over';
     }
     stars.forEach((c, i) => c.classList.toggle('near', on && dark && Math.hypot(pts[i][0] - x, pts[i][1] - y) < R));
-    if (Math.abs(tx - x) + Math.abs(ty - y) > .3 || on && busy()) raf = requestAnimationFrame(frame);
+    if (Math.abs(tx - x) + Math.abs(ty - y) > .3 || Math.abs(dimT - dim) > .01 || on && busy()) raf = requestAnimationFrame(frame);
   }
   tone(); size(); addEventListener('resize', size);
-  document.addEventListener('themechange', () => { tone(); wake(); }); addEventListener('pointerup', () => setTimeout(wake, 30));
+  document.addEventListener('themechange', () => { tone(); wake(); setTimeout(() => { tone(); wake(); }, 760); });
+  addEventListener('pointerover', e => { const t = e.target.closest && e.target.closest('.wp, .card, nav a, .thm') ? .25 : 1; if (t !== dimT) { dimT = t; wake(); } }, { passive: true }); addEventListener('pointerup', () => setTimeout(wake, 30));
   let finger = null, offT = 0;
   addEventListener('pointermove', e => {
     if (e.pointerType === 'mouse' ? !fine : e.pointerId !== finger) return;
@@ -438,14 +441,14 @@ function pluck(h, geo, opts = {}) {
   function size() { const d = Math.min(devicePixelRatio || 1, 2), r = pc.getBoundingClientRect(); W = r.width; H = r.height; ox = r.left; oy = r.top; pc.width = Math.round(W * d); pc.height = Math.round(H * d); px.setTransform(pc.width / W, 0, 0, pc.height / H, 0, 0); }
   size(); addEventListener('resize', size);
   const hint = document.createElement('div'); hint.className = 'pluckhint'; hint.setAttribute('aria-hidden', 'true'); hint.textContent = 'release to pluck'; document.body.appendChild(hint);
-  let hintT = 0, hinted = false, touch = false, raf = 0, seen = 0; try { seen = +sessionStorage.getItem('plucks') || 0; } catch (e) {}
+  let hintT = 0, hinted = false, touch = false, raf = 0;
   const moveHint = e => { hint.style.transform = touch ? `translate(${e.clientX}px, ${e.clientY - 48}px) translate(-50%, -100%)` : `translate(${e.clientX + 16}px, ${e.clientY + 14}px)`; };
-  const endHint = () => { clearTimeout(hintT); if (hinted) { hinted = false; hint.classList.remove('on'); try { sessionStorage.setItem('plucks', ++seen); } catch (e) {} } };
+  const endHint = () => { clearTimeout(hintT); if (hinted) { hinted = false; hint.classList.remove('on'); } };
   const wake = () => { if (!raf) raf = requestAnimationFrame(draw); };
   addEventListener('pointerdown', e => {
     if (e.button || e.target.closest(skip)) return;
     e.preventDefault(); drag = [e.clientX - ox, e.clientY - oy]; hold(true);
-    if (seen < 2) { touch = e.pointerType === 'touch'; moveHint(e); clearTimeout(hintT); hintT = setTimeout(() => { if (drag) { hinted = true; hint.classList.add('on'); } }, 250); }
+    touch = e.pointerType === 'touch'; moveHint(e); clearTimeout(hintT); hintT = setTimeout(() => { if (drag) { hinted = true; hint.classList.add('on'); } }, 250);
     wake();
   });
   addEventListener('pointermove', e => { if (drag) { drag = [e.clientX - ox, e.clientY - oy]; moveHint(e); wake(); } });
@@ -495,9 +498,12 @@ function pluck(h, geo, opts = {}) {
   tr.style.setProperty('--walk', WALK + 's');
   function layout() {
     const W = tr.clientWidth, H = tr.clientHeight, narrow = W < 520;
-    const ys = [.6, .6, .6, .6, .6], dip = .12 * H;
-    const xs = narrow ? [.11, .3, .5, .7, .89] : [.07, .29, .5, .71, .93];
-    const pts = xs.map((x, i) => [x * W, ys[i] * H]), gap = Math.min(...xs.slice(1).map((x, i) => x - xs[i])) * W;
+    const xs = narrow ? [.11, .3, .5, .7, .89] : [.07, .29, .5, .71, .93], dip = .12 * H;
+    const gap = Math.min(...xs.slice(1).map((x, i) => x - xs[i])) * W;
+    const lh = 14 + Math.max(...wps.map(w => { const lb = w.querySelector('.lbl'); lb.style.maxWidth = Math.round(gap - 8) + 'px'; return lb.offsetHeight; }));
+    const mt = parseFloat(getComputedStyle(tr).marginTop), mb = parseFloat(getComputedStyle(document.querySelector('.motto')).marginTop);
+    const y = Math.max(lh, Math.min(H - dip, (mt + H + mb - lh - dip) / 2 - mt + lh));
+    const pts = xs.map(x => [x * W, y]);
     let d = `M${pts[0]}`;
     for (let i = 1; i < pts.length; i++) {
       const [x0, y0] = pts[i - 1], [x1, y1] = pts[i];
@@ -514,7 +520,7 @@ function pluck(h, geo, opts = {}) {
       w.style.setProperty('--x', pts[i][0] + 'px'); w.style.setProperty('--y', pts[i][1] + 'px');
       w.classList.remove('up', 'dn'); w.classList.add(peak);
       w.style.setProperty('--d', fr[i] * WALK + 's');
-      const lb = w.querySelector('.lbl'); lb.style.maxWidth = Math.round(gap - 8) + 'px';
+      const lb = w.querySelector('.lbl');
       w.querySelector('.pin').setAttribute('aria-label', lb.textContent);
       w.style.setProperty('--lw', Math.min(lb.offsetWidth, gap - 16) + 'px'); w.style.setProperty('--lh', lb.offsetHeight + 'px');
     });
