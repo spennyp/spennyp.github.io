@@ -107,7 +107,6 @@
   @keyframes caret { 50% { opacity: 0; } }
   .scene { transition: opacity .6s var(--ease); } .hg { transition: opacity .6s var(--ease); }
   html:not(.ready) .scene, html:not(.ready) .hg { opacity: 0; }
-  html:not(.done) .hg .glow { opacity: 0 !important; }
 
   .trail { position: relative; width: 100%; height: 170px; margin-top: 1.8rem; }
   .trail svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
@@ -357,11 +356,12 @@ function pointerLight(src, busy, skip) {
   let W, H, d, pts = [], tx = 0, ty = 0, x = 0, y = 0, on = false, raf = 0, last = 0, warm, dark;
   const tone = () => { dark = root.dataset.theme !== 'light'; warm = dark ? '232,184,102' : '255,150,80'; };
   let keep = [];
-  const boxes = () => { keep = []; document.querySelectorAll('main h1, main .tag, main .motto, .trail .lbl, nav a.ic, .thm').forEach(e => { const r = document.createRange(); r.selectNodeContents(e); const rs = e.matches('a, .thm') ? [e.getBoundingClientRect()] : [...r.getClientRects()]; rs.forEach(b => b.width && keep.push([b.left, b.top, b.width, b.height])); }); };
+  const shown = e => { let o = 1; for (let n = e; n && n !== document.body; n = n.parentElement) { const c = getComputedStyle(n); if (c.visibility === 'hidden') return false; o *= +c.opacity; } return o > .05; };
+  let boxT = 0; const boxes = () => { keep = []; boxT = performance.now(); const typed = document.querySelectorAll('main .tag span.on'); [...document.querySelectorAll('main h1, main .motto, .trail .lbl, nav a.ic, .thm'), ...(typed.length ? typed : document.querySelectorAll('main .tag:not(.typed)'))].filter(shown).forEach(e => { const r = document.createRange(); r.selectNodeContents(e); const rs = e.matches('a, .thm') ? [e.getBoundingClientRect()] : [...r.getClientRects()]; rs.forEach(b => b.width && keep.push([b.left, b.top, b.width, b.height])); }); };
   function size() { boxes(); d = 1; W = innerWidth; H = innerHeight; cv.width = cv.height = Math.round(2 * R * d); pts = stars.map(s => { const r = s.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }); wake(); }
   function wake() { if (!raf) { last = 0; raf = requestAnimationFrame(frame); } }
   function frame(now) {
-    raf = 0; const dt = last ? Math.min(.05, (now - last) / 1000) : .016; last = now;
+    raf = 0; if (!root.classList.contains('done') && now - boxT > 150) boxes(); const dt = last ? Math.min(.05, (now - last) / 1000) : .016; last = now;
     const k = 1 - Math.exp(-dt * 9); x += (tx - x) * k; y += (ty - y) * k;
     ctx.setTransform(d, 0, 0, d, 0, 0); ctx.clearRect(0, 0, 2 * R, 2 * R);
     cv.style.transform = `translate3d(${x - R}px, ${y - R}px, 0)`; cv.style.visibility = on ? 'visible' : 'hidden';
