@@ -354,13 +354,15 @@ function pointerLight(src, busy, skip) {
   cv.setAttribute('aria-hidden', 'true'); cv.style.cssText = `position:fixed;left:0;top:0;width:${2 * R}px;height:${2 * R}px;pointer-events:none;z-index:1;will-change:transform;transition:opacity .3s cubic-bezier(.23,1,.32,1)`;
   src.parentElement.appendChild(cv);
   const stars = [...document.querySelectorAll('.sc .stars circle')];
-  let W, H, d, pts = [], tx = 0, ty = 0, x = 0, y = 0, on = false, raf = 0, last = 0, warm, dark, dim = 1, dimT = 1;
-  const tone = () => { dark = root.dataset.theme !== 'light'; const v = dark ? getComputedStyle(root).getPropertyValue('--s4').trim() : '', c = v.startsWith('#') ? v.slice(1).match(/../g).map(h => parseInt(h, 16)) : (v.match(/[\d.]+/g) || []).slice(0, 3); warm = dark ? (c.length === 3 ? c.join(',') : '217,138,78') : '255,150,80'; };
-  function size() { d = 1; W = innerWidth; H = innerHeight; cv.width = cv.height = Math.round(2 * R * d); pts = stars.map(s => { const r = s.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }); wake(); }
+  let W, H, d, pts = [], tx = 0, ty = 0, x = 0, y = 0, on = false, raf = 0, last = 0, warm, dark;
+  const tone = () => { dark = root.dataset.theme !== 'light'; warm = dark ? '232,184,102' : '255,150,80'; };
+  let keep = [];
+  const boxes = () => { keep = []; document.querySelectorAll('main h1, main .tag, main .motto, .trail .lbl, nav a.ic, .thm').forEach(e => { const r = document.createRange(); r.selectNodeContents(e); const rs = e.matches('a, .thm') ? [e.getBoundingClientRect()] : [...r.getClientRects()]; rs.forEach(b => b.width && keep.push([b.left, b.top, b.width, b.height])); }); };
+  function size() { boxes(); d = 1; W = innerWidth; H = innerHeight; cv.width = cv.height = Math.round(2 * R * d); pts = stars.map(s => { const r = s.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }); wake(); }
   function wake() { if (!raf) { last = 0; raf = requestAnimationFrame(frame); } }
   function frame(now) {
     raf = 0; const dt = last ? Math.min(.05, (now - last) / 1000) : .016; last = now;
-    const k = 1 - Math.exp(-dt * 9); x += (tx - x) * k; y += (ty - y) * k; dim += (dimT - dim) * (1 - Math.exp(-dt * 15));
+    const k = 1 - Math.exp(-dt * 9); x += (tx - x) * k; y += (ty - y) * k;
     ctx.setTransform(d, 0, 0, d, 0, 0); ctx.clearRect(0, 0, 2 * R, 2 * R);
     cv.style.transform = `translate3d(${x - R}px, ${y - R}px, 0)`; cv.style.visibility = on ? 'visible' : 'hidden';
     if (on) {
@@ -368,18 +370,19 @@ function pointerLight(src, busy, skip) {
       ctx.translate(R - x, R - y);
       if (w > 0 && h > 0) ctx.drawImage(src, x0 * s, y0 * s, w * s, h * s, x0, y0, w, h);
       const g = (a, r) => { const q = ctx.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, `rgba(${warm},${a})`); q.addColorStop(1, `rgba(${warm},0)`); return q; };
-      ctx.globalCompositeOperation = 'source-in'; ctx.fillStyle = g((dark ? .9 : .75) * dim, R); ctx.fillRect(x - R, y - R, 2 * R, 2 * R);
-      const ms = src.parentElement.style, mx = parseFloat(ms.getPropertyValue('--mx')), my = parseFloat(ms.getPropertyValue('--my')), mw = parseFloat(ms.getPropertyValue('--mw')), mh = parseFloat(ms.getPropertyValue('--mh'));
-      if (mw && mh) { ctx.save(); ctx.translate(mx, my); ctx.scale(1, mh / mw); const q = ctx.createRadialGradient(0, 0, 0, 0, 0, mw); q.addColorStop(0, 'rgba(0,0,0,.14)'); q.addColorStop(.62, 'rgba(0,0,0,.14)'); q.addColorStop(1, '#000'); ctx.globalCompositeOperation = 'destination-in'; ctx.fillStyle = q; ctx.fillRect(-mw * 4, -mw * 4, mw * 8, mw * 8); ctx.restore(); }
-      ctx.globalCompositeOperation = 'destination-over'; ctx.fillStyle = g((dark ? .07 : .09) * dim, R); ctx.fillRect(x - R, y - R, 2 * R, 2 * R);
+      ctx.globalCompositeOperation = 'source-in'; ctx.fillStyle = g(dark ? .9 : .75, R); ctx.fillRect(x - R, y - R, 2 * R, 2 * R);
+      ctx.globalCompositeOperation = 'destination-out'; ctx.shadowColor = '#000'; ctx.shadowBlur = 8; ctx.shadowOffsetX = 1e4; ctx.fillStyle = '#000';
+      for (const [bx, by, bw, bh] of keep) if (bx < x + R && bx + bw > x - R && by < y + R && by + bh > y - R) { ctx.beginPath(); ctx.roundRect(bx - 4 - 1e4, by - 4, bw + 8, bh + 8, 6); ctx.fill(); }
+      ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetX = 0;
+      ctx.globalCompositeOperation = 'destination-over'; ctx.fillStyle = g(dark ? .07 : .09, R); ctx.fillRect(x - R, y - R, 2 * R, 2 * R);
       ctx.globalCompositeOperation = 'source-over';
     }
     stars.forEach((c, i) => c.classList.toggle('near', on && dark && Math.hypot(pts[i][0] - x, pts[i][1] - y) < R));
-    if (Math.abs(tx - x) + Math.abs(ty - y) > .3 || Math.abs(dimT - dim) > .01 || on && busy()) raf = requestAnimationFrame(frame);
+    if (Math.abs(tx - x) + Math.abs(ty - y) > .3 || on && busy()) raf = requestAnimationFrame(frame);
   }
   tone(); size(); addEventListener('resize', size);
-  document.addEventListener('themechange', () => { tone(); wake(); setTimeout(() => { tone(); wake(); }, 760); });
-  addEventListener('pointerover', e => { const t = e.target.closest && e.target.closest('.wp, .card, nav a, .thm') ? .25 : 1; if (t !== dimT) { dimT = t; wake(); } }, { passive: true }); addEventListener('pointerup', () => setTimeout(wake, 30));
+  document.addEventListener('themechange', () => { tone(); wake(); });
+  if (document.fonts) document.fonts.ready.then(boxes); addEventListener('scroll', boxes, { passive: true }); new MutationObserver(() => setTimeout(boxes, 400)).observe(root, { attributes: true, attributeFilter: ['class'] }); addEventListener('pointerup', () => setTimeout(wake, 30));
   let finger = null, offT = 0;
   addEventListener('pointermove', e => {
     if (e.pointerType === 'mouse' ? !fine : e.pointerId !== finger) return;
