@@ -96,7 +96,7 @@
   .in.show { opacity: 1; translate: none; }
   .past { --du: .6s; } .in.show.past, .tag.typed.past, .trail.past { opacity: .85; }
   .tag.typed, .trail { transition: opacity .6s var(--ease-soft); }
-  html:not(.done) .sc .stars circle, html:not(.done) .sc-sunset .sun { animation-play-state: paused; }
+  html:not(.done) .sc .stars circle, html:not(.done) .sc-sun { animation-play-state: paused; }
   html:not(.done) .here .pin i::after { animation: none; opacity: 0; }
   .done .trail.go .here .pin i::after { animation-delay: 0s; }
   .trail:not(.go) .wp { opacity: 0; }
@@ -136,12 +136,10 @@
 
   ::selection { background: color-mix(in srgb, var(--moss) 30%, transparent); color: inherit; }
   .card { position: fixed; z-index: 30; left: 0; top: 0; width: max-content; min-width: 10rem; max-width: min(16rem, calc(100vw - 24px)); text-align: left; font-size: .8rem; line-height: 1.4; color: var(--bg); background: var(--fg); padding: .5rem .7rem .55rem; border-radius: .6rem; box-shadow: 0 6px 24px rgba(0,0,0,.18); opacity: 0; visibility: hidden; will-change: transform, opacity; text-shadow: none; }
-  .card::after { content: ""; position: absolute; left: 0; width: 10px; height: 10px; background: inherit; transform: translateX(calc(var(--ax, 50%) - 50%)) rotate(45deg); border-radius: 2px; }
+  .card::after { content: ""; position: absolute; left: 0; width: 10px; height: 10px; background: inherit; top: -4px; transform: translate(calc(var(--ax, 50%) - 50%), var(--ay, 0px)) rotate(45deg); border-radius: 2px; }
   .traveler { position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px 3px color-mix(in srgb, var(--accent) 55%, transparent); opacity: 0; scale: .4; filter: blur(1.5px); transition: opacity var(--t2) var(--ease), scale var(--t2) var(--ease), filter var(--t2) var(--ease); pointer-events: none; will-change: translate, scale, opacity; }
   .traveler.go { opacity: 1; scale: 1; filter: none; transition-duration: var(--t1); }
-  .card.below::after { top: -4px; } .card.above::after { bottom: -4px; }
-  .card::before { content: ""; position: absolute; left: 0; right: 0; height: 14px; }
-  .card.below::before { top: -14px; } .card.above::before { bottom: -14px; }
+  .card::before { content: ""; position: absolute; left: 0; right: 0; top: -14px; height: 14px; transform: translateY(var(--by, 0px)); }
   .card a { color: var(--bg); font-weight: 700; background: none; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
   .card a:hover { color: var(--bg); text-decoration-thickness: 2px; }
   .card b { font-weight: 700; }
@@ -150,8 +148,9 @@
   .card p { margin-top: .1rem; opacity: .92; }
   .scene { position: fixed; left: 0; right: 0; bottom: 0; height: min(22vh, 220px); z-index: 0; pointer-events: none; }
   .sc { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-  .sc-sunset .sun { fill: #f6c27a; opacity: .8; filter: blur(2px); animation: set 40s ease-in-out infinite alternate; transition: fill var(--t4) var(--sweep), opacity var(--t4) var(--sweep), filter var(--t4) var(--sweep); }
-  @keyframes set { from { transform: translateY(-8px); } to { transform: translateY(26px); } }
+  .sc-sun { animation: set 40s ease-in-out infinite alternate; }
+  .sc-sun .sun { fill: #f6c27a; opacity: .8; filter: blur(2px); transform: translate(0px, -8px); transition: fill var(--t4) var(--sweep), opacity var(--t4) var(--sweep), filter var(--t4) var(--sweep); }
+  @keyframes set { from { transform: none; } to { transform: translateY(calc(var(--u, 1px) * 34)); } }
   .sc-sunset .ridge1 { fill: var(--r1); } .sc-sunset .ridge2 { fill: var(--r2); }
   .sc .stars circle { fill: #ece3cb; opacity: 0; }
   @keyframes twinkle { 50% { opacity: .7; } }
@@ -162,7 +161,8 @@
   @keyframes twinkle-near { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
   :root[data-theme=light] { --bg: #f7ece4; --fg: #2a2232; --muted: #5d5263; --line: #7a4a68; --moss: #7d3b4f; --accent: #b4532f; --rule: #e6d3cc; color-scheme: light; --top: #dbe6ee; --ground: #a3a2bb;
     --s0: #dbe6ee; --s1: #ebeee9; --s2: #f7ece4; --s3: #f8dfd2; --s4: #f2c4b6; --s5: #eaa995; --p1: 30%; --p2: 52%; --p3: 72%; --p4: 86%; --r1: #c8bfd4; --r2: #a3a2bb; }
-  [data-theme=light] .sc-sunset .sun { fill: #ffcf8a; opacity: .95; filter: blur(3px); animation: none; transform: translate(-20px, -64px); }
+  [data-theme=light] .sc-sun { animation: none; }
+  [data-theme=light] .sc-sun .sun { fill: #ffcf8a; opacity: .95; filter: blur(3px); transform: translate(-20px, -64px); }
   [data-theme=light] .sc .stars circle { animation: none; opacity: 0; }
   .hg { position: fixed; inset: 0; z-index: 1; }
   .hg.drift { animation: hg-t 17s ease-in-out infinite alternate, hg-r 23s ease-in-out infinite alternate, hg-s 13s ease-in-out infinite alternate; }
@@ -220,8 +220,8 @@
 <body>
 <div class="tint tint-top" aria-hidden="true"></div><div class="tint tint-bot" aria-hidden="true"></div>
 <div class="scene" aria-hidden="true">
+  <svg class="sc sc-sun" viewBox="0 0 1440 220" preserveAspectRatio="xMidYMax slice"><circle class="sun" cx="980" cy="140" r="46"/></svg>
   <svg class="sc sc-sunset" viewBox="0 0 1440 220" preserveAspectRatio="xMidYMax slice">
-    <circle class="sun" cx="980" cy="140" r="46"/>
     <path class="ridge1" d="M0 150 L120 95 L210 130 L330 60 L450 120 L560 85 L690 140 L820 70 L930 115 L1050 50 L1180 120 L1290 90 L1440 130 V1220 H0Z"/>
     <path class="ridge2" d="M0 190 L150 140 L260 175 L400 120 L520 170 L640 150 L780 185 L900 135 L1030 180 L1160 140 L1300 175 L1440 155 V1220 H0Z"/>
     <g class="stars"></g>
@@ -285,6 +285,7 @@ function Harmonograph(opts) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches, BANDS = 12;
   let W, H, p, t, prev, raf, steps, geo, layers, lt = 0, qs = [], done = [], TAPER = 60;
   const self = { params: null };
+  const look = () => { look.c = opts.colors ? opts.colors() : [opts.color()]; look.a = typeof opts.alpha === 'function' ? opts.alpha() : opts.alpha; };
   function size() {
     const dpr = Math.min(devicePixelRatio || 1, 2);
     W = cv.clientWidth; H = cv.clientHeight;
@@ -319,10 +320,10 @@ function Harmonograph(opts) {
     TAPER = Math.round(p.tEnd / p.dt * .012);
     for (const c of [ctx, hx]) { c.lineWidth = opts.width || 0.7; c.lineCap = 'round'; c.lineJoin = 'round'; }
     opts.onStart && opts.onStart(p);
-    loop();
+    look(); loop();
   };
   function loop() {
-    const cols = opts.colors ? opts.colors() : [opts.color()], A = typeof opts.alpha === 'function' ? opts.alpha() : opts.alpha;
+    const cols = look.c, A = look.a;
     const now = performance.now(), lim = steps * Math.min(1.5, lt ? Math.max(1, (now - lt) / 16.7) : 1); lt = now;
     let n = 0, t0 = t;
     layers.forEach((q, i) => {
@@ -341,7 +342,7 @@ function Harmonograph(opts) {
   self.stop = () => { cancelAnimationFrame(raf); ctx.clearRect(0, 0, W, H); hx.clearRect(0, 0, W, H); self.progress = 1; };
   size();
   addEventListener('resize', () => { const w = W; size(); if (Math.abs(w - W) > 40 || !opts.keepOnResize) self.start(); });
-  const tint = () => { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'source-in'; ctx.globalAlpha = 1; ctx.fillStyle = opts.color(); ctx.fillRect(0, 0, cv.width, cv.height); ctx.restore(); };
+  const tint = () => { look(); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'source-in'; ctx.globalAlpha = 1; ctx.fillStyle = opts.color(); ctx.fillRect(0, 0, cv.width, cv.height); ctx.restore(); };
   document.addEventListener('themechange', () => { const t0 = performance.now(); tint(); if (reduced) return; (function f(now) { tint(); if (now - t0 < 760) requestAnimationFrame(f); })(t0); });
   return self;
 }
@@ -401,9 +402,9 @@ function pointerLight(src, busy, skip) {
   const next = { system: 'light', light: 'dark', dark: 'system' }, name = { system: 'System', light: 'Sunrise', dark: 'Sunset' };
   function apply(p) {
     const t = p === 'system' ? (mq.matches ? 'dark' : 'light') : p, changed = root.dataset.theme !== t;
-    const go = changed && booted && !matchMedia('(prefers-reduced-motion: reduce)').matches, m = go && new DOMMatrix(getComputedStyle(sun).transform);
+    const go = changed && booted && !matchMedia('(prefers-reduced-motion: reduce)').matches, m = go && new DOMMatrix(getComputedStyle(sun).transform), dm = go && new DOMMatrix(getComputedStyle(sky).transform);
     root.dataset.pref = p; root.dataset.theme = t;
-    if (go) arc(t, m.e, m.f);
+    if (go) arc(t, m.e + dm.e / u, m.f + dm.f / u);
     document.querySelectorAll('meta[name=theme-color]').forEach(m => m.content = t === 'dark' ? '#121726' : '#dbe6ee');
     btn.querySelectorAll('svg').forEach(x => x.classList.toggle('on', x.dataset.p === p));
     tl.textContent = name[p]; btn.setAttribute('aria-label', `Theme: ${name[p].toLowerCase()}${p === 'system' ? '' : p === 'light' ? ' (light)' : ' (dark)'}. Switch to ${name[next[p]].toLowerCase()}`);
@@ -421,7 +422,8 @@ function pointerLight(src, busy, skip) {
     for (let i = 0; i <= 12; i++) { const u = i / 12, a = (1 - u) * (1 - u), b = 2 * u * (1 - u), c = u * u; k.push({ transform: `translate(${a * fx + b * cx + c * tx}px, ${a * fy + b * cy + c * ty}px)` }); }
     sun.animate(k, { duration: 700, easing: 'cubic-bezier(.4, 0, .2, 1)' });
   }
-  let booted = false; const sun = document.querySelector('.sc-sunset .sun');
+  let booted = false, u = 1; const sky = document.querySelector('.sc-sun'), sun = sky.querySelector('.sun');
+  new ResizeObserver(([e]) => { const r = e.contentRect; u = Math.max(r.width / 1440, r.height / 220); sky.style.setProperty('--u', u + 'px'); }).observe(sky);
   apply(root.dataset.pref || 'system'); booted = true;
   document.querySelectorAll('img, svg').forEach(x => x.setAttribute('draggable', 'false'));
 })();
@@ -493,26 +495,26 @@ function pluck(h, geo, opts = {}) {
   tr.style.setProperty('--walk', WALK + 's');
   function layout() {
     const W = tr.clientWidth, H = tr.clientHeight, narrow = W < 520;
-    const ys = [.7, .28, .7, .28, .7];
+    const ys = [.6, .6, .6, .6, .6], dip = .12 * H;
     const xs = narrow ? [.11, .3, .5, .7, .89] : [.07, .29, .5, .71, .93];
-    const pts = xs.map((x, i) => [x * W, ys[i] * H]), gap = (xs[2] - xs[0]) * W;
-    const hd = pts.map((p, i) => .45 * ((pts[Math.min(i + 1, pts.length - 1)][0] - pts[Math.max(i - 1, 0)][0]) / (i && i < pts.length - 1 ? 2 : 1)));
+    const pts = xs.map((x, i) => [x * W, ys[i] * H]), gap = Math.min(...xs.slice(1).map((x, i) => x - xs[i])) * W;
     let d = `M${pts[0]}`;
     for (let i = 1; i < pts.length; i++) {
       const [x0, y0] = pts[i - 1], [x1, y1] = pts[i];
-      d += ` C${x0 + hd[i - 1]},${y0} ${x1 - hd[i]},${y1} ${x1},${y1}`;
+      const xm = (x0 + x1) / 2, k = (x1 - x0) / 4;
+      d += ` C${x0 + k},${y0} ${xm - k},${y0 + dip} ${xm},${y0 + dip} C${xm + k},${y0 + dip} ${x1 - k},${y1} ${x1},${y1}`;
     }
     route.setAttribute('d', d); rv.setAttribute('d', d);
     const len = route.getTotalLength(), segs = d.split(' C'), tmp = document.createElementNS('http://www.w3.org/2000/svg', 'path'), fr = [0];
-    for (let i = 1; i < segs.length; i++) { tmp.setAttribute('d', segs.slice(0, i + 1).join(' C')); fr.push(tmp.getTotalLength() / len); }
+    for (let i = 2; i < segs.length; i += 2) { tmp.setAttribute('d', segs.slice(0, i + 1).join(' C')); fr.push(tmp.getTotalLength() / len); }
     rv.style.strokeDasharray = len; rv.style.strokeDashoffset = len;
     P = pts; LEN = fr.map(f => f * len);
     wps.forEach((w, i) => {
-      const peak = (i === 0 ? pts[0][1] > pts[1][1] : i === pts.length - 1 ? pts[i][1] > pts[i - 1][1] : pts[i][1] > pts[i - 1][1]) ? 'dn' : 'up';
+      const peak = 'up';
       w.style.setProperty('--x', pts[i][0] + 'px'); w.style.setProperty('--y', pts[i][1] + 'px');
       w.classList.remove('up', 'dn'); w.classList.add(peak);
       w.style.setProperty('--d', fr[i] * WALK + 's');
-      const lb = w.querySelector('.lbl');
+      const lb = w.querySelector('.lbl'); lb.style.maxWidth = Math.round(gap - 8) + 'px';
       w.querySelector('.pin').setAttribute('aria-label', lb.textContent);
       w.style.setProperty('--lw', Math.min(lb.offsetWidth, gap - 16) + 'px'); w.style.setProperty('--lh', lb.offsetHeight + 'px');
     });
@@ -566,7 +568,7 @@ function pluck(h, geo, opts = {}) {
   function render(px, py, off, up, s, o) {
     const x = Math.max(12, Math.min(innerWidth - cw - 12, px - cw / 2)), y = Math.max(8, Math.min(innerHeight - ch - 8, py + off)), ax = Math.max(14, Math.min(cw - 14, px - x));
     st = { x, y, s, o, px, py, off, up };
-    card.style.setProperty('--ax', ax + 'px');
+    card.style.setProperty('--ax', ax + 'px'); card.style.setProperty('--ay', up ? ch - 2 + 'px' : '0px'); card.style.setProperty('--by', up ? ch + 14 + 'px' : '0px');
     card.style.transformOrigin = `${ax}px ${up ? py - y : py - y}px`;
     card.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${s})`;
     card.style.opacity = o; card.style.visibility = o > 0 ? 'visible' : 'hidden';
