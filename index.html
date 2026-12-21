@@ -80,7 +80,7 @@
   @media (hover: hover) and (pointer: fine) { nav a.ic:hover { transform: translateY(-2px); } .pin:hover i { transform: scale(1.4); background: var(--fg); } }
   nav a.ic:active { transform: scale(.97); transition-duration: var(--t1); } .thm:active { scale: .97; } .mailpop .acts > *:active { scale: .97; }
   nav a.ic:focus-visible { box-shadow: 0 0 0 2px var(--moss); }
-  .mailpop { min-width: 0; }
+  .mailpop { min-width: 0; outline: 1px solid color-mix(in srgb, var(--bg) 45%, transparent); }
   .mailpop .addr { display: block; font-weight: 700; font-size: .86rem; user-select: text; -webkit-user-select: text; -webkit-touch-callout: default; }
   .mailpop .acts { display: flex; gap: .4rem; margin-top: .45rem; }
   .mailpop .acts > * { font: 700 .76rem/1 Manrope, system-ui, sans-serif; color: var(--bg); background: color-mix(in srgb, var(--bg) 14%, transparent); border: 1px solid color-mix(in srgb, var(--bg) 35%, transparent); border-radius: 999px; padding: .42rem .8rem; cursor: pointer; text-decoration: none; touch-action: manipulation; }
@@ -215,11 +215,11 @@
   @media (prefers-reduced-motion: reduce) { .in, nav a.ic.in { translate: none; transition: opacity var(--t2) ease, color var(--t2) ease, background-color var(--t2) ease; } .card { transition: none; } .trail.go .rv, .trail.go .wp, .here .pin i::after { animation: none; } .rv { stroke-dashoffset: 0 !important; } }
 
   .card p { text-wrap: balance; }
-  /* The card opens below its stop, over the motto's space, with a line drawing of the work */
-  .trail { height: 92px !important; margin-top: 2rem; } main .motto { margin-top: 4.3rem; transition: var(--in), opacity var(--t3) ease; } main nav { margin-top: 4.6rem; }
-  .trail:has(.wp.on) ~ .motto { opacity: 0 !important; transition-duration: var(--t1); }
+  /* The card opens below its stop, right over the motto; the icons step down to make room for it. It holds a line drawing of the work */
+  .trail { height: 78px !important; margin-top: 2rem; } main .motto { margin-top: 0; } main nav { margin-top: 1.5rem; transition: translate var(--t3) var(--ease) .28s; }
+  .trail:has(.wp.on) ~ nav { translate: 0 var(--room, 0); transition-delay: 0s; }
   .card { --hot: #b4532f; } [data-theme=light] .card { --hot: #ffb38a; }
-  .card:not(.mailpop) { padding: 1.05rem 1.15rem .85rem; text-align: center; min-width: 0; max-width: 13.5rem; box-shadow: 0 4px 18px rgba(0,0,0,.12); }
+  .card:not(.mailpop) { padding: 1.05rem 1.15rem .85rem; text-align: center; min-width: 0; max-width: 14.75rem; box-shadow: 0 4px 18px rgba(0,0,0,.12); }
   .card:not(.mailpop) p { margin: 0; opacity: 1; } .card:not(.mailpop) p a { font-weight: 500; text-decoration-color: transparent; transition: text-decoration-color var(--t1) ease; } .card:not(.mailpop) p a:is(:hover, :focus-visible) { text-decoration: underline 1px currentColor; }
   .card:not(.mailpop) .when { display: block; margin-top: .15rem; opacity: .7; } .card:not(.mailpop) p a::after { content: '\2197' / ''; margin-left: .25em; font-size: .82em; opacity: .6; }
   .art { display: block; height: 62px; margin: 0 auto .8rem; overflow: visible; fill: none; stroke: var(--bg); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -227,9 +227,9 @@
   .art > * { stroke-dasharray: 1; stroke-dashoffset: 1; animation: ink .9s cubic-bezier(.4, 0, .2, 1) forwards; animation-delay: calc(var(--i) * 45ms); }
   .art .dot { animation: fadein .4s both; animation-delay: calc(.4s + var(--i) * 30ms); }
   @keyframes ink { to { stroke-dashoffset: 0; } }
-  @media (max-width: 700px) { .trail { margin-top: 1.4rem; } main .motto { margin-top: 4.1rem; } main nav { margin-top: 4.5rem; } }
+  @media (max-width: 700px) { .trail { margin-top: 1.4rem; } main nav { margin-top: 1.4rem; } }
   @media (max-height: 520px) and (orientation: landscape) { .trail { height: 70px !important; } main .motto { margin-top: .2rem; } main nav { margin-top: .3rem; } .art { height: 54px; } }
-  @media (prefers-reduced-motion: reduce) { .art > * { animation: none; stroke-dashoffset: 0; } }
+  @media (prefers-reduced-motion: reduce) { main nav { transition: none; } .art > * { animation: none; stroke-dashoffset: 0; } }
 </style>
 <noscript><style>.in, .hg, .scene, .trail .wp { opacity: 1 !important; translate: none !important; } main { visibility: visible !important; }</style></noscript>
 </head>
@@ -627,11 +627,18 @@ function pluck(h, geo, opts = {}) {
   ];
   const art = i => { const [w, h, d] = ARTS[i]; return `<svg class="art" viewBox="-2 ${-h} ${w + 4} ${h + 2}" aria-hidden="true">${d.map(([c, p], k) => `<path class="${c}" pathLength="1" style="--i:${k}" d="${p}"/>`).join('')}</svg>`; };
   function fill(w) { card.innerHTML = '<div class="ci">' + art(wps.indexOf(w)) + w.querySelector('.tip').innerHTML + '</div>'; measure(); }
+  /* How far the icons step down: enough for the tallest card, or not at all where the screen is too short for that */
+  const nav = document.querySelector('main nav');
+  function room() {
+    let tall = 0; for (const w of wps) { fill(w); tall = Math.max(tall, ch); }
+    const main = nav.parentElement, top = main.offsetTop + nav.offsetTop, need = main.offsetTop + tr.offsetTop + P[0][1] + 22 + tall + 16 - top;
+    nav.style.setProperty('--room', (top + need + nav.offsetHeight + 8 > innerHeight ? 0 : Math.max(0, need)) + 'px');
+  }
   function mark(w) { wps.forEach(x => { x.classList.toggle('on', x === w); x.querySelector('.pin').setAttribute('aria-expanded', x === w); }); }
   function open(w, ms = 200) {
     clearTimeout(hideT); clearTimeout(intentT);
     if (cur === w && st.o === 1) return;
-    const same = shown === w && st.o > 0; cur = shown = w; mark(w); if (!same) fill(w); if (!trip) trav.classList.remove('go');
+    const same = shown === w && st.o > 0; cur = shown = w; if (!same) { room(); fill(w); } mark(w); if (!trip) trav.classList.remove('go');
     const a = anchor(w), [px, py] = dot(a.i), s0 = same ? st.s : .92, o0 = same ? st.o : 0;
     tween(ms, t => { const e = out(t); render(px, py, a.off, a.up, s0 + (1 - s0) * e, o0 + (1 - o0) * e); });
   }
@@ -693,7 +700,7 @@ function pluck(h, geo, opts = {}) {
   card.addEventListener('pointerenter', () => clearTimeout(hideT));
   card.addEventListener('pointerleave', () => { if (!pinned) close(); });
   card.addEventListener('focusout', e => { if (!pinned && !card.contains(e.relatedTarget) && !(cur && cur.contains(e.relatedTarget))) close(); });
-  document.addEventListener('pointerdown', e => { if (!e.target.closest('.card,.wp')) close(true); });
+  document.addEventListener('pointerdown', e => { if (!e.target.closest('.card,.wp,main nav')) close(true); });
   addEventListener('keydown', e => { if (e.key === 'Escape') close('esc'); });
   addEventListener('resize', () => { layout(); if (cur) { measure(); const a = anchor(cur), [px, py] = dot(a.i); render(px, py, a.off, a.up, 1, st.o); } });
 })();
@@ -708,7 +715,7 @@ function pluck(h, geo, opts = {}) {
   let open = false, raf = 0, s = .92, o = 0, x = 0, y = 0, okT;
   function geom() {
     const r = link.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight, cx = r.left + r.width / 2;
-    x = Math.max(12, Math.min(innerWidth - w - 12, cx - w / 2)); y = Math.max(8, r.top - h - 10);
+    x = Math.max(12, Math.min(innerWidth - w - 12, cx - w / 2)); y = Math.max(8, r.top - h - 10); pop.style.setProperty('--ay', h - 2 + 'px');
     pop.style.setProperty('--ax', Math.max(14, Math.min(w - 14, cx - x)) + 'px');
     pop.style.transformOrigin = `${cx - x}px ${r.top + r.height / 2 - y}px`;
   }
@@ -739,6 +746,7 @@ function pluck(h, geo, opts = {}) {
   document.addEventListener('pointerdown', e => { if (open && !pop.contains(e.target) && !link.contains(e.target)) hide(); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && open) hide(pop.contains(document.activeElement)); });
   addEventListener('resize', () => { if (open) { geom(); paint(); } });
+  link.closest('nav').addEventListener('transitionend', e => { if (open && e.target === e.currentTarget) { geom(); paint(); } });
 })();
 </script>
 </body>
