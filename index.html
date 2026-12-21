@@ -112,7 +112,7 @@
   .stop:hover, .stop.on { opacity: 1; } .stop.on { font-weight: 700; } .stop:active { scale: .97; }
   .stop:focus-visible { outline: 2px solid var(--fg); outline-offset: 1px; opacity: 1; }
   .infos { display: grid; justify-items: center; }
-  .info { grid-area: 1 / 1; padding: 0 1rem; font-size: 1rem; line-height: 1.4; opacity: 0; visibility: hidden; translate: 0 6px; transition: opacity var(--t1) ease, translate var(--t2) var(--ease), visibility 0s var(--t1); }
+  .info { grid-area: 1 / 1; padding: 0 .7rem; text-wrap: balance; font-size: 1rem; line-height: 1.4; opacity: 0; visibility: hidden; translate: 0 6px; transition: opacity var(--t1) ease, translate var(--t2) var(--ease), visibility 0s var(--t1); }
   .info.on { opacity: 1; visibility: visible; translate: none; transition: opacity var(--t3) ease .08s, translate var(--t3) var(--ease) .08s, visibility 0s; }
   .info a { font-weight: 700; background-image: linear-gradient(currentColor, currentColor); } .info a:hover { color: var(--fg); }
   .info .when { margin-left: .5rem; font-size: .86em; font-variant-numeric: tabular-nums; }
