@@ -219,9 +219,10 @@
   .trail { height: 92px !important; margin-top: 2rem; } main .motto { margin-top: 4.3rem; transition: var(--in), opacity var(--t3) ease; } main nav { margin-top: 4.6rem; }
   .trail:has(.wp.on) ~ .motto { opacity: 0 !important; transition-duration: var(--t1); }
   .card { --hot: #b4532f; } [data-theme=light] .card { --hot: #ffb38a; }
-  .card:not(.mailpop) { padding: .8rem .9rem .75rem; text-align: center; min-width: 11.5rem; }
-  .card:not(.mailpop) .hd { justify-content: center; gap: .55rem; }
-  .art { display: block; height: 78px; margin: 0 auto .55rem; overflow: visible; fill: none; stroke: var(--bg); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .card:not(.mailpop) { padding: 1.05rem 1.15rem .85rem; text-align: center; min-width: 0; max-width: 13.5rem; box-shadow: 0 4px 18px rgba(0,0,0,.12); }
+  .card:not(.mailpop) p { margin: 0; opacity: 1; } .card:not(.mailpop) p a { font-weight: 500; text-decoration-color: transparent; transition: text-decoration-color var(--t1) ease; } .card:not(.mailpop) p a:is(:hover, :focus-visible) { text-decoration: underline 1px currentColor; }
+  .card:not(.mailpop) .when { display: block; margin-top: .15rem; opacity: .7; } .card:not(.mailpop) p a::after { content: '\2197' / ''; margin-left: .25em; font-size: .82em; opacity: .6; }
+  .art { display: block; height: 62px; margin: 0 auto .8rem; overflow: visible; fill: none; stroke: var(--bg); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   .art .b { fill: var(--fg); } .art .hot { stroke: var(--hot); } .art .dot { fill: var(--hot); stroke: none; } .art .thin { stroke-width: 1.2; opacity: .55; }
   .art > * { stroke-dasharray: 1; stroke-dashoffset: 1; animation: ink .9s cubic-bezier(.4, 0, .2, 1) forwards; animation-delay: calc(var(--i) * 45ms); }
   .art .dot { animation: fadein .4s both; animation-delay: calc(.4s + var(--i) * 30ms); }
@@ -253,11 +254,11 @@
   <p class="tag in">I use computers to solve problems.</p>
   <div class="trail" id="trail" role="group" aria-label="The journey so far">
     <svg aria-hidden="true"><defs><mask id="reveal" maskUnits="userSpaceOnUse"><path class="rv"/></mask></defs><path class="route" mask="url(#reveal)"/></svg>
-    <div class="wp"><button class="pin" aria-expanded="false" aria-controls="card"><i></i></button><span class="lbl">UBC</span><div class="tip"><div class="hd"><a href="https://www.engphys.ubc.ca/">UBC</a><span class="when">2016–2021</span></div><p>Studied engineering physics</p></div></div>
-    <div class="wp"><button class="pin" aria-expanded="false" aria-controls="card"><i></i></button><span class="lbl">Nvidia</span><div class="tip"><div class="hd"><a href="https://www.nvidia.com">Nvidia</a><span class="when">2020</span></div><p>Built robotics hardware</p></div></div>
-    <div class="wp"><button class="pin" aria-expanded="false" aria-controls="card"><i></i></button><span class="lbl">Tesla</span><div class="tip"><div class="hd"><a href="https://www.tesla.com">Tesla</a><span class="when">2021–2023</span></div><p>Wrote power electronics control firmware</p></div></div>
-    <div class="wp"><button class="pin" aria-expanded="false" aria-controls="card"><i></i></button><span class="lbl">Paperclip Labs</span><div class="tip"><div class="hd"><a href="https://paperclip.xyz">Paperclip Labs</a><span class="when">2021–2026</span></div><p>Co-founded a crypto design and development agency</p></div></div>
-    <div class="wp here"><button class="pin" aria-expanded="false" aria-controls="card"><i></i></button><span class="lbl">Morpho</span><div class="tip"><div class="hd"><a href="https://morpho.org">Morpho</a><span class="when">2026–now</span></div><p>Building the open credit network</p></div></div>
+    <div class="wp"><button class="pin" aria-expanded="false" aria-controls="card"><i></i></button><span class="lbl">UBC</span><div class="tip"><p><a href="https://www.engphys.ubc.ca/">Studied engineering physics</a></p><span class="when">2016–2021</span></div></div>
+    <div class="wp"><button class="pin" aria-expanded="false" aria-controls="card"><i></i></button><span class="lbl">Nvidia</span><div class="tip"><p><a href="https://www.nvidia.com">Built robotics hardware</a></p><span class="when">2020</span></div></div>
+    <div class="wp"><button class="pin" aria-expanded="false" aria-controls="card"><i></i></button><span class="lbl">Tesla</span><div class="tip"><p><a href="https://www.tesla.com">Wrote power electronics control firmware</a></p><span class="when">2021–2023</span></div></div>
+    <div class="wp"><button class="pin" aria-expanded="false" aria-controls="card"><i></i></button><span class="lbl">Paperclip Labs</span><div class="tip"><p><a href="https://paperclip.xyz">Co-founded a crypto design and development agency</a></p><span class="when">2021–2026</span></div></div>
+    <div class="wp here"><button class="pin" aria-expanded="false" aria-controls="card"><i></i></button><span class="lbl">Morpho</span><div class="tip"><p><a href="https://morpho.org">Building the open credit network</a></p><span class="when">2026–now</span></div></div>
   </div>
   <p class="motto in">Enjoying the journey</p>
   <nav>
@@ -615,13 +616,13 @@ function pluck(h, geo, opts = {}) {
   const ring = (x, y, r) => `M${x - r} ${y}a${r} ${r} 0 1 1 ${2 * r} 0a${r} ${r} 0 1 1 ${-2 * r} 0z`;
   const link = (x0, y0, x1, y1) => `M${x0} ${y0}C${(x0 + x1) / 2} ${y0} ${(x0 + x1) / 2} ${y1} ${x1} ${y1}`;
   const sine = x => Math.sin(x / 162 * Math.PI * 2);
-  let pwm = 'M14 -24', sin = ''; for (let j = 0; j < 8; j++) { const p = 20.25, on = p * (.5 + .34 * sine((j + .5) * p)), a = 14 + j * p + (p - on) / 2; pwm += `H${a}V-84H${a + on}V-24H${14 + (j + 1) * p}`; } for (let x = 0; x <= 162; x += 3) sin += `${x ? 'L' : 'M'}${14 + x} ${-54 - 22 * sine(x)}`;
-  const MK = [-92, -65, -38, -11], LN = [-81, -51, -21];
+  let pwm = 'M14 -24', sin = ''; for (let j = 0; j < 5; j++) { const p = 32.4, on = p * (.5 + .34 * sine((j + .5) * p)), a = 14 + j * p + (p - on) / 2; pwm += `H${a}V-84H${a + on}V-24H${14 + (j + 1) * p}`; } for (let x = 0; x <= 162; x += 3) sin += `${x ? 'L' : 'M'}${14 + x} ${-54 - 22 * sine(x)}`;
+  const MK = [-84, -51, -18], LN = [-76, -26];
   const ARTS = [
-    [200, 90, [['b', ring(41, -13, 13)], ['b', ring(127, -13, 13)], ['b', 'M0 -34C4 -48 18 -53 34 -56C46 -74 62 -84 84 -84C112 -84 128 -72 147 -54C170 -54 192 -44 200 -28C201 -18 192 -14 176 -14L20 -14C8 -14 0 -22 0 -34Z'], ['', 'M76 -57C74 -70 80 -79 90 -79C112 -79 124 -70 142 -55C120 -52 96 -53 76 -57Z'], ['hot', 'M24 -32H174'], ['hot', 'M112 -32V-58M107 -63L117 -53'], ...[24, 68, 112, 174].map(x => ['dot', ring(x, -32, 3.6)])]],
-    [96, 126, [['b', ring(25, -8, 8)], ['b', ring(71, -8, 8)], ['b', box(8, -38, 80, 28, 9)], ['', 'M72 -24h7'], ['b', box(28, -114, 40, 76, 3)], ['b', 'M36 -114a12 11 0 0 1 24 0z'], ...[34, 48, 62].map(x => ['hot', `M${x} -106V-49`])]],
-    [190, 108, [['b', box(0, -106, 190, 104, 10)], ['thin', pwm], ['hot', sin]]],
-    [156, 124, [['b', box(0, -108, 156, 106, 10)], ['', 'M0 -88H156'], ...[12, 21, 30].map(x => ['', ring(x, -98, 2)]), ['', 'M16 -72H52'], ['hot', 'M16 -30C34 -32 40 -46 56 -44S82 -36 96 -52S122 -66 140 -68'], ['', box(16, -20, 44, 11, 5.5)], ['', 'M122 -98V-114a8 8 0 0 1 16 0V-86a5.5 5.5 0 0 1 -11 0V-110']]],
+    [200, 90, [['b', ring(41, -13, 13)], ['b', ring(127, -13, 13)], ['b', 'M0 -34C4 -48 18 -53 34 -56C46 -74 62 -84 84 -84C112 -84 128 -72 147 -54C170 -54 192 -44 200 -28C201 -18 192 -14 176 -14L20 -14C8 -14 0 -22 0 -34Z'], ['', 'M76 -57C74 -70 80 -79 90 -79C112 -79 124 -70 142 -55C120 -52 96 -53 76 -57Z'], ['hot', 'M24 -32H174'], ['hot', 'M112 -32V-58M107 -63L117 -53'], ...[24, 174].map(x => ['dot', ring(x, -32, 3.6)])]],
+    [96, 126, [['b', ring(25, -8, 8)], ['b', ring(71, -8, 8)], ['b', box(8, -38, 80, 28, 9)], ['b', box(28, -114, 40, 76, 3)], ['b', 'M36 -114a12 11 0 0 1 24 0z'], ['hot', 'M48 -104V-50']]],
+    [190, 88, [['thin', pwm], ['hot', sin]]],
+    [156, 124, [['b', box(0, -108, 156, 106, 10)], ['', 'M0 -88H156'], ['hot', 'M16 -30C34 -32 40 -46 56 -44S82 -36 96 -52S122 -66 140 -68'], ['', 'M122 -98V-114a8 8 0 0 1 16 0V-86a5.5 5.5 0 0 1 -11 0V-110']]],
     [186, 102, [...LN.map(y => ['', link(6, y, 78, -51)]), ...MK.map(y => ['', link(104, -51, 172, y)]), ...LN.map(y => ['b', ring(4, y, 4)]), ['b', ring(91, -51, 14)], ['dot', ring(91, -51, 5)], ...MK.map(y => ['b', box(172, y - 7, 14, 14, 3)])]]
   ];
   const art = i => { const [w, h, d] = ARTS[i]; return `<svg class="art" viewBox="-2 ${-h} ${w + 4} ${h + 2}" aria-hidden="true">${d.map(([c, p], k) => `<path class="${c}" pathLength="1" style="--i:${k}" d="${p}"/>`).join('')}</svg>`; };
