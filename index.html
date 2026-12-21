@@ -80,7 +80,7 @@
   @media (hover: hover) and (pointer: fine) { nav a.ic:hover { transform: translateY(-2px); } .pin:hover i { transform: scale(1.4); background: var(--fg); } }
   nav a.ic:active { transform: scale(.97); transition-duration: var(--t1); } .thm:active { scale: .97; } .mailpop .acts > *:active { scale: .97; }
   nav a.ic:focus-visible { box-shadow: 0 0 0 2px var(--moss); }
-  .mailpop { min-width: 0; }
+  .mailpop { min-width: 0; outline: 1px solid color-mix(in srgb, var(--bg) 45%, transparent); }
   .mailpop .addr { display: block; font-weight: 700; font-size: .86rem; user-select: text; -webkit-user-select: text; -webkit-touch-callout: default; }
   .mailpop .acts { display: flex; gap: .4rem; margin-top: .45rem; }
   .mailpop .acts > * { font: 700 .76rem/1 Manrope, system-ui, sans-serif; color: var(--bg); background: color-mix(in srgb, var(--bg) 14%, transparent); border: 1px solid color-mix(in srgb, var(--bg) 35%, transparent); border-radius: 999px; padding: .42rem .8rem; cursor: pointer; text-decoration: none; touch-action: manipulation; }
@@ -213,6 +213,23 @@
     nav { margin-top: .5rem; }
   }
   @media (prefers-reduced-motion: reduce) { .in, nav a.ic.in { translate: none; transition: opacity var(--t2) ease, color var(--t2) ease, background-color var(--t2) ease; } .card { transition: none; } .trail.go .rv, .trail.go .wp, .here .pin i::after { animation: none; } .rv { stroke-dashoffset: 0 !important; } }
+
+  .card p { text-wrap: balance; }
+  /* The card opens below its stop, right over the motto; the icons step down to make room for it. It holds a line drawing of the work */
+  .trail { height: 78px !important; margin-top: 2rem; } main .motto { margin-top: 0; } main nav { margin-top: 1.5rem; transition: translate var(--t3) var(--ease) .28s; }
+  .trail:has(.wp.on) ~ nav { translate: 0 var(--room, 0); transition-delay: 0s; }
+  .card { --hot: #b4532f; } [data-theme=light] .card { --hot: #ffb38a; }
+  .card:not(.mailpop) { padding: 1.05rem 1.15rem .85rem; text-align: center; min-width: 0; max-width: 14.75rem; box-shadow: 0 4px 18px rgba(0,0,0,.12); }
+  .card:not(.mailpop) p { margin: 0; opacity: 1; } .card:not(.mailpop) p a { font-weight: 500; text-decoration-color: transparent; transition: text-decoration-color var(--t1) ease; } .card:not(.mailpop) p a:is(:hover, :focus-visible) { text-decoration: underline 1px currentColor; }
+  .card:not(.mailpop) .when { display: block; margin-top: .15rem; opacity: .7; } .card:not(.mailpop) p a::after { content: '\2197' / ''; margin-left: .25em; font-size: .82em; opacity: .6; }
+  .art { display: block; height: 62px; margin: 0 auto .8rem; overflow: visible; fill: none; stroke: var(--bg); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .art .b { fill: var(--fg); } .art .hot { stroke: var(--hot); } .art .dot { fill: var(--hot); stroke: none; } .art .thin { stroke-width: 1.2; opacity: .55; }
+  .art > * { stroke-dasharray: 1; stroke-dashoffset: 1; animation: ink .9s cubic-bezier(.4, 0, .2, 1) forwards; animation-delay: calc(var(--i) * 45ms); }
+  .art .dot { animation: fadein .4s both; animation-delay: calc(.4s + var(--i) * 30ms); }
+  @keyframes ink { to { stroke-dashoffset: 0; } }
+  @media (max-width: 700px) { .trail { margin-top: 1.4rem; } main nav { margin-top: 1.4rem; } }
+  @media (max-height: 520px) and (orientation: landscape) { .trail { height: 70px !important; } main .motto { margin-top: .2rem; } main nav { margin-top: .3rem; } .art { height: 54px; } }
+  @media (prefers-reduced-motion: reduce) { main nav { transition: none; } .art > * { animation: none; stroke-dashoffset: 0; } }
 </style>
 <noscript><style>.in, .hg, .scene, .trail .wp { opacity: 1 !important; translate: none !important; } main { visibility: visible !important; }</style></noscript>
 </head>
@@ -237,11 +254,11 @@
   <p class="tag in">I use computers to solve problems.</p>
   <div class="trail" id="trail" role="group" aria-label="The journey so far">
     <svg aria-hidden="true"><defs><mask id="reveal" maskUnits="userSpaceOnUse"><path class="rv"/></mask></defs><path class="route" mask="url(#reveal)"/></svg>
-    <div class="wp"><button class="pin" aria-expanded="false" aria-controls="card"><i></i></button><span class="lbl">UBC</span><div class="tip"><div class="hd"><a href="https://www.engphys.ubc.ca/">UBC</a><span class="when">2016–2021</span></div><p>Studied engineering physics</p></div></div>
-    <div class="wp"><button class="pin" aria-expanded="false" aria-controls="card"><i></i></button><span class="lbl">Nvidia</span><div class="tip"><div class="hd"><a href="https://www.nvidia.com">Nvidia</a><span class="when">2020</span></div><p>Built robotics hardware</p></div></div>
-    <div class="wp"><button class="pin" aria-expanded="false" aria-controls="card"><i></i></button><span class="lbl">Tesla</span><div class="tip"><div class="hd"><a href="https://www.tesla.com">Tesla</a><span class="when">2021–2023</span></div><p>Wrote power electronics control firmware</p></div></div>
-    <div class="wp"><button class="pin" aria-expanded="false" aria-controls="card"><i></i></button><span class="lbl">Paperclip Labs</span><div class="tip"><div class="hd"><a href="https://paperclip.xyz">Paperclip Labs</a><span class="when">2021–2026</span></div><p>Co-founded a crypto design and development agency</p></div></div>
-    <div class="wp here"><button class="pin" aria-expanded="false" aria-controls="card"><i></i></button><span class="lbl">Morpho</span><div class="tip"><div class="hd"><a href="https://morpho.org">Morpho</a><span class="when">2026–now</span></div><p>Building the open credit network</p></div></div>
+    <div class="wp"><button class="pin" aria-expanded="false" aria-controls="card"><i></i></button><span class="lbl">UBC</span><div class="tip"><p><a href="https://www.engphys.ubc.ca/">Studied engineering physics</a></p><span class="when">2016–2021</span></div></div>
+    <div class="wp"><button class="pin" aria-expanded="false" aria-controls="card"><i></i></button><span class="lbl">Nvidia</span><div class="tip"><p><a href="https://www.nvidia.com">Built robotics hardware</a></p><span class="when">2020</span></div></div>
+    <div class="wp"><button class="pin" aria-expanded="false" aria-controls="card"><i></i></button><span class="lbl">Tesla</span><div class="tip"><p><a href="https://www.tesla.com">Wrote power electronics control firmware</a></p><span class="when">2021–2023</span></div></div>
+    <div class="wp"><button class="pin" aria-expanded="false" aria-controls="card"><i></i></button><span class="lbl">Paperclip Labs</span><div class="tip"><p><a href="https://paperclip.xyz">Co-founded a crypto design and development agency</a></p><span class="when">2021–2026</span></div></div>
+    <div class="wp here"><button class="pin" aria-expanded="false" aria-controls="card"><i></i></button><span class="lbl">Morpho</span><div class="tip"><p><a href="https://morpho.org">Building the open credit network</a></p><span class="when">2026–now</span></div></div>
   </div>
   <p class="motto in">Enjoying the journey</p>
   <nav>
@@ -503,11 +520,11 @@ function pluck(h, geo, opts = {}) {
   tr.style.setProperty('--walk', WALK + 's');
   function layout() {
     const W = tr.clientWidth, H = tr.clientHeight, narrow = W < 520;
-    const xs = narrow ? [.11, .3, .5, .7, .89] : [.07, .29, .5, .71, .93], dip = .12 * H;
+    const xs = narrow ? [.11, .3, .5, .7, .89] : [.07, .29, .5, .71, .93], dip = 16;
     const gap = Math.min(...xs.slice(1).map((x, i) => x - xs[i])) * W;
     const lh = 14 + Math.max(...wps.map(w => { const lb = w.querySelector('.lbl'); lb.style.maxWidth = Math.round(gap - 8) + 'px'; return lb.offsetHeight; }));
     const mt = parseFloat(getComputedStyle(tr).marginTop), mb = parseFloat(getComputedStyle(document.querySelector('.motto')).marginTop);
-    const y = Math.max(lh, Math.min(H - dip, (mt + H + mb - lh - dip) / 2 - mt + lh));
+    const y = lh + 4;
     const pts = xs.map(x => [x * W, y]);
     let d = `M${pts[0]}`;
     for (let i = 1; i < pts.length; i++) {
@@ -573,8 +590,7 @@ function pluck(h, geo, opts = {}) {
   function dot(i) { const r = tr.getBoundingClientRect(); return [r.left + P[i][0], r.top + P[i][1]]; }
   function measure() { cw = card.offsetWidth; ch = card.offsetHeight; }
   function anchor(w) {
-    const i = wps.indexOf(w), up = w.classList.contains('up'), lbl = w.querySelector('.lbl').getBoundingClientRect(), [dx, dy] = dot(i);
-    return { i, up, off: up ? lbl.top - 10 - ch - dy : lbl.bottom + 10 - dy };
+    return { i: wps.indexOf(w), up: false, off: 22 };
   }
   function render(px, py, off, up, s, o) {
     const x = Math.max(12, Math.min(innerWidth - cw - 12, px - cw / 2)), y = Math.max(8, Math.min(innerHeight - ch - 8, py + off)), ax = Math.max(14, Math.min(cw - 14, px - x));
@@ -593,12 +609,36 @@ function pluck(h, geo, opts = {}) {
     const tick = now => { const t = Math.max(0, Math.min(1, (now - t0) / ms)); f(t); if (t < 1) anim = requestAnimationFrame(tick); else { anim = 0; done && done(); } };
     anim = requestAnimationFrame(tick);
   }
-  function fill(w) { card.innerHTML = '<div class="ci">' + w.querySelector('.tip').innerHTML + '</div>'; measure(); }
+  /* One drawing per stop, as [width, height, [class, path]...] with the baseline at y = 0: UBC's Supermileage car and its CAN bus,
+     Nvidia's UV-C cleaning robot, a switching waveform and the sine it controls at Tesla, an app held by a paperclip, and deposits
+     flowing through a Morpho vault into markets. Classes: b covers what is behind it, hot is the accent, dot is a filled accent. */
+  const box = (x, y, w, h, r) => `M${x + r} ${y}h${w - 2 * r}a${r} ${r} 0 0 1 ${r} ${r}v${h - 2 * r}a${r} ${r} 0 0 1 ${-r} ${r}h${2 * r - w}a${r} ${r} 0 0 1 ${-r} ${-r}v${2 * r - h}a${r} ${r} 0 0 1 ${r} ${-r}z`;
+  const ring = (x, y, r) => `M${x - r} ${y}a${r} ${r} 0 1 1 ${2 * r} 0a${r} ${r} 0 1 1 ${-2 * r} 0z`;
+  const link = (x0, y0, x1, y1) => `M${x0} ${y0}C${(x0 + x1) / 2} ${y0} ${(x0 + x1) / 2} ${y1} ${x1} ${y1}`;
+  const sine = x => Math.sin(x / 162 * Math.PI * 2);
+  let pwm = 'M14 -24', sin = ''; for (let j = 0; j < 5; j++) { const p = 32.4, on = p * (.5 + .34 * sine((j + .5) * p)), a = 14 + j * p + (p - on) / 2; pwm += `H${a}V-84H${a + on}V-24H${14 + (j + 1) * p}`; } for (let x = 0; x <= 162; x += 3) sin += `${x ? 'L' : 'M'}${14 + x} ${-54 - 22 * sine(x)}`;
+  const MK = [-84, -51, -18], LN = [-76, -26];
+  const ARTS = [
+    [200, 90, [['b', ring(41, -13, 13)], ['b', ring(127, -13, 13)], ['b', 'M0 -34C4 -48 18 -53 34 -56C46 -74 62 -84 84 -84C112 -84 128 -72 147 -54C170 -54 192 -44 200 -28C201 -18 192 -14 176 -14L20 -14C8 -14 0 -22 0 -34Z'], ['', 'M76 -57C74 -70 80 -79 90 -79C112 -79 124 -70 142 -55C120 -52 96 -53 76 -57Z'], ['hot', 'M24 -32H174'], ['hot', 'M112 -32V-58M107 -63L117 -53'], ...[24, 174].map(x => ['dot', ring(x, -32, 3.6)])]],
+    [96, 126, [['b', ring(25, -8, 8)], ['b', ring(71, -8, 8)], ['b', box(8, -38, 80, 28, 9)], ['b', box(28, -114, 40, 76, 3)], ['b', 'M36 -114a12 11 0 0 1 24 0z'], ['hot', 'M48 -104V-50']]],
+    [190, 88, [['thin', pwm], ['hot', sin]]],
+    [156, 124, [['b', box(0, -108, 156, 106, 10)], ['', 'M0 -88H156'], ['hot', 'M16 -30C34 -32 40 -46 56 -44S82 -36 96 -52S122 -66 140 -68'], ['', 'M122 -98V-114a8 8 0 0 1 16 0V-86a5.5 5.5 0 0 1 -11 0V-110']]],
+    [186, 102, [...LN.map(y => ['', link(6, y, 78, -51)]), ...MK.map(y => ['', link(104, -51, 172, y)]), ...LN.map(y => ['b', ring(4, y, 4)]), ['b', ring(91, -51, 14)], ['dot', ring(91, -51, 5)], ...MK.map(y => ['b', box(172, y - 7, 14, 14, 3)])]]
+  ];
+  const art = i => { const [w, h, d] = ARTS[i]; return `<svg class="art" viewBox="-2 ${-h} ${w + 4} ${h + 2}" aria-hidden="true">${d.map(([c, p], k) => `<path class="${c}" pathLength="1" style="--i:${k}" d="${p}"/>`).join('')}</svg>`; };
+  function fill(w) { card.innerHTML = '<div class="ci">' + art(wps.indexOf(w)) + w.querySelector('.tip').innerHTML + '</div>'; measure(); }
+  /* How far the icons step down: enough for the tallest card, or not at all where the screen is too short for that */
+  const nav = document.querySelector('main nav');
+  function room() {
+    let tall = 0; for (const w of wps) { fill(w); tall = Math.max(tall, ch); }
+    const main = nav.parentElement, top = main.offsetTop + nav.offsetTop, need = main.offsetTop + tr.offsetTop + P[0][1] + 22 + tall + 16 - top;
+    nav.style.setProperty('--room', (top + need + nav.offsetHeight + 8 > innerHeight ? 0 : Math.max(0, need)) + 'px');
+  }
   function mark(w) { wps.forEach(x => { x.classList.toggle('on', x === w); x.querySelector('.pin').setAttribute('aria-expanded', x === w); }); }
   function open(w, ms = 200) {
     clearTimeout(hideT); clearTimeout(intentT);
     if (cur === w && st.o === 1) return;
-    const same = shown === w && st.o > 0; cur = shown = w; mark(w); if (!same) fill(w); if (!trip) trav.classList.remove('go');
+    const same = shown === w && st.o > 0; cur = shown = w; if (!same) { room(); fill(w); } mark(w); if (!trip) trav.classList.remove('go');
     const a = anchor(w), [px, py] = dot(a.i), s0 = same ? st.s : .92, o0 = same ? st.o : 0;
     tween(ms, t => { const e = out(t); render(px, py, a.off, a.up, s0 + (1 - s0) * e, o0 + (1 - o0) * e); });
   }
@@ -660,7 +700,7 @@ function pluck(h, geo, opts = {}) {
   card.addEventListener('pointerenter', () => clearTimeout(hideT));
   card.addEventListener('pointerleave', () => { if (!pinned) close(); });
   card.addEventListener('focusout', e => { if (!pinned && !card.contains(e.relatedTarget) && !(cur && cur.contains(e.relatedTarget))) close(); });
-  document.addEventListener('pointerdown', e => { if (!e.target.closest('.card,.wp')) close(true); });
+  document.addEventListener('pointerdown', e => { if (!e.target.closest('.card,.wp,main nav')) close(true); });
   addEventListener('keydown', e => { if (e.key === 'Escape') close('esc'); });
   addEventListener('resize', () => { layout(); if (cur) { measure(); const a = anchor(cur), [px, py] = dot(a.i); render(px, py, a.off, a.up, 1, st.o); } });
 })();
@@ -675,7 +715,7 @@ function pluck(h, geo, opts = {}) {
   let open = false, raf = 0, s = .92, o = 0, x = 0, y = 0, okT;
   function geom() {
     const r = link.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight, cx = r.left + r.width / 2;
-    x = Math.max(12, Math.min(innerWidth - w - 12, cx - w / 2)); y = Math.max(8, r.top - h - 10);
+    x = Math.max(12, Math.min(innerWidth - w - 12, cx - w / 2)); y = Math.max(8, r.top - h - 10); pop.style.setProperty('--ay', h - 2 + 'px');
     pop.style.setProperty('--ax', Math.max(14, Math.min(w - 14, cx - x)) + 'px');
     pop.style.transformOrigin = `${cx - x}px ${r.top + r.height / 2 - y}px`;
   }
@@ -706,6 +746,7 @@ function pluck(h, geo, opts = {}) {
   document.addEventListener('pointerdown', e => { if (open && !pop.contains(e.target) && !link.contains(e.target)) hide(); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && open) hide(pop.contains(document.activeElement)); });
   addEventListener('resize', () => { if (open) { geom(); paint(); } });
+  link.closest('nav').addEventListener('transitionend', e => { if (open && e.target === e.currentTarget) { geom(); paint(); } });
 })();
 </script>
 </body>
