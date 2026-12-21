@@ -70,7 +70,6 @@
   h1 { font-size: clamp(2.4rem, 6vw, 3.8rem); font-weight: 700; letter-spacing: -0.04em; line-height: 1; }
   h1 .hi { display: block; font-size: max(.42em, .95rem); font-weight: 500; letter-spacing: -.01em; line-height: 1.2; color: var(--muted); margin-bottom: .18em; }
   .tag { font-size: clamp(1.1rem, 2.2vw, 1.35rem); margin-top: .6rem; font-weight: 500; color: var(--moss); }
-  .motto { margin-top: .5rem; font-style: italic; font-size: .88rem; color: var(--muted); }
   nav { margin-top: 1.3rem; display: flex; gap: .9rem; flex-wrap: wrap; justify-content: center; }
   a { color: var(--fg); text-decoration: none; background: linear-gradient(var(--moss), var(--moss)) 0 100% / 100% 1px no-repeat; transition: background-size var(--t2) ease, color var(--t2) ease; padding-bottom: 1px; }
   a:hover { color: var(--line); background-size: 100% 2px; }
@@ -174,7 +173,6 @@
     .head { padding-top: .5rem; }
     h1 { font-size: 1.9rem; } h1 .hi { display: inline; font-size: 1em; }
     .tag { font-size: 1rem; margin-top: .3rem; }
-    .motto { margin-top: .1rem; font-size: .8rem; }
     .ground { flex-flow: row wrap; justify-content: center; column-gap: 1.5rem; padding-bottom: calc(.4rem + env(safe-area-inset-bottom)); }
     .ground .stops { flex: 0 0 100%; }
   }
@@ -196,7 +194,6 @@
   <div class="head">
     <h1 class="in"><span class="hi">Hi, I’m</span> Spencer Perkins.</h1>
     <p class="tag in">I use computers to solve problems.</p>
-    <p class="motto in">Enjoying the journey</p>
   </div>
   <div class="land" id="land">
     <div class="ground">
@@ -327,7 +324,7 @@ function pointerLight(src, busy, skip) {
   const tone = () => { dark = root.dataset.theme !== 'light'; warm = dark ? '232,184,102' : '255,150,80'; };
   let keep = [];
   const shown = e => { let o = 1; for (let n = e; n && n !== document.body; n = n.parentElement) { const c = getComputedStyle(n); if (c.visibility === 'hidden') return false; o *= +c.opacity; } return o > .05; };
-  let boxT = 0; const boxes = () => { keep = []; boxT = performance.now(); const typed = document.querySelectorAll('main .tag span.on'); [...document.querySelectorAll('main h1, main .motto, .thm'), ...(typed.length ? typed : document.querySelectorAll('main .tag:not(.typed)'))].filter(shown).forEach(e => { const r = document.createRange(); r.selectNodeContents(e); if (e.matches('a, .thm')) { const b = e.getBoundingClientRect(); keep.push([b.left, b.top, b.width, b.height, 1]); return; } for (const b of r.getClientRects()) { if (!b.width) continue; const l = keep.find(k => !k[4] && Math.abs(k[1] - b.top) < 3 && Math.abs(k[3] - b.height) < 3 && b.left - (k[0] + k[2]) < 12 && k[0] - b.right < 12); if (l) { const x1 = Math.min(l[0], b.left), x2 = Math.max(l[0] + l[2], b.right); l[0] = x1; l[2] = x2 - x1; } else keep.push([b.left, b.top, b.width, b.height, 0]); } }); };
+  let boxT = 0; const boxes = () => { keep = []; boxT = performance.now(); const typed = document.querySelectorAll('main .tag span.on'); [...document.querySelectorAll('main h1, .thm'), ...(typed.length ? typed : document.querySelectorAll('main .tag:not(.typed)'))].filter(shown).forEach(e => { const r = document.createRange(); r.selectNodeContents(e); if (e.matches('a, .thm')) { const b = e.getBoundingClientRect(); keep.push([b.left, b.top, b.width, b.height, 1]); return; } for (const b of r.getClientRects()) { if (!b.width) continue; const l = keep.find(k => !k[4] && Math.abs(k[1] - b.top) < 3 && Math.abs(k[3] - b.height) < 3 && b.left - (k[0] + k[2]) < 12 && k[0] - b.right < 12); if (l) { const x1 = Math.min(l[0], b.left), x2 = Math.max(l[0] + l[2], b.right); l[0] = x1; l[2] = x2 - x1; } else keep.push([b.left, b.top, b.width, b.height, 0]); } }); };
   function size() { boxes(); d = 1; W = innerWidth; H = innerHeight; cv.width = cv.height = Math.round(2 * R * d); wake(); }
   function wake() { if (!raf) { last = 0; raf = requestAnimationFrame(frame); } }
   function frame(now) {
@@ -365,8 +362,9 @@ function pointerLight(src, busy, skip) {
   addEventListener('pointerup', lift); addEventListener('pointercancel', lift);
   document.addEventListener('mouseleave', () => { on = false; wake(); });
 }
-/* The range. Every stop has its own terrain, and the land reshapes outward from the walker as they move between stops:
-   0 UBC: Coast Mountains, 1 Nvidia: circuit-board mesas, 2 Tesla: three-phase power, 3 Paperclip: paperclips, 4 Morpho: a network.
+/* The range. The trail runs along plain hills, and one line drawing per stop shows what was built there:
+   0 UBC: the Supermileage car and its CAN bus, 1 Nvidia: a UV-C cleaning robot, 2 Tesla: a switching waveform and the sine it controls,
+   3 Paperclip Labs: an app, 4 Morpho: deposits flowing through a vault into markets.
    `u` is the position on the journey (0..4). It also sets the time of day: dawn to morning in light, dusk to night in dark. */
 function Range({ land, ground, stops, onStop }) {
   const TAU = Math.PI * 2, N = 4, root = document.documentElement, reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -379,34 +377,67 @@ function Range({ land, ground, stops, onStop }) {
     light: { at: [0, .3, .52, .72, .87, 1], c: ['#dbe6ee #dde2ee #e6deeb #eed8e2 #f0c6cc #e9b0ae', '#dbe6ee #ebeee9 #f7ece4 #f8dfd2 #f2c4b6 #eaa995', '#dbe6ee #e9efea #faf1e0 #fde6c6 #fbd2a3 #f5b886'].map(list) },
     dark: { at: [0, .42, .64, .8, .92, 1], c: ['#121726 #241f3a #4c2d49 #a14c40 #e0904f #f3c070', '#121726 #1b1d33 #3b2840 #8e4a3e #d98a4e #edb86a', '#121726 #161a30 #211f3a #40294a #7d4350 #bd6d4c'].map(list) }
   };
-  const HILL = { light: list('#a3a2bb #b6b0c9 #c8bfd4 #d9cbd8'), dark: list('#171624 #221e31 #2d2540 #3d2c49') };
+  const HILL = { light: list('#a3a2bb #bdb6cd #d3c7d7'), dark: list('#171624 #241f34 #382a47') };
   const FG = { light: rgb('#2a2232'), dark: rgb('#f4e7d1') }, ACC = { light: rgb('#b4532f'), dark: rgb('#ffb38a') };
   let W = 0, H = 0, bot, yb, Z, S, X = [], u = 0, v = 0, goal = 0, script = null, th = root.dataset.theme === 'light' ? 1 : 0, last = 0, drawn = 0, now = 0, active = -1, ptr = [-999, -999];
   const pal = (k, i) => i == null ? blend(k.dark, k.light, th) : blend(k.dark[i], k.light[i], th);
 
   /* Terrain heights, 0..1, at x (in units of S) for layer l (0 is nearest). */
   const jag = (x, k) => { const p = i => i + (hash(i * 3.1 + k) - .5) * .5, h = i => i & 1 ? .55 + .45 * hash(i + k * 7) : .02 + .2 * hash(i + k * 5); let i = Math.floor(x); if (x < p(i)) i--; else if (x >= p(i + 1)) i++; return mix(h(i), h(i + 1), (x - p(i)) / (p(i + 1) - p(i))); };
-  const level = (i, k) => .15 + .2 * Math.floor(hash(i + k * 13) * 5);
-  const PEAK = [2.2, 1.9, 1.7, 1.5];
-  const clip = l => [52, 72, 88, 104][l] * clamp(Z / 190, .8, 1.15) / S; /* paperclip width, in units of S */
-  const clipTop = (i, l) => .54 + .42 * hash(i + l * 21);
-  const TERRAIN = [
-    (x, l) => jag(x * PEAK[l] * Math.max(1, S / 130), l * 17 + 2) * .93 + jag(x * 8, l * 9 + 40) * .07,
-    (x, l) => { const q = x * 1.7 + l * .37, i = Math.floor(q), f = q - i; return mix(level(i, l), level(i + 1, l), clamp((f - .78) / .22)); },
-    (x, l) => .5 + .44 * Math.sin(TAU * (x * .42 - now * .045) + l * TAU / 3),
-    (x, l) => { const w = clip(l), q = x / w + l * .43, i = Math.floor(q), d = Math.abs(q - i - .5) * w * S, R = w * S * .45, A = l ? Z * AMP[l] : Math.min(28, Z * AMP[0]), r = Math.min(R, A * .9); return d >= R ? .03 : Math.max(.03, clipTop(i, l) - (r - r * Math.sqrt(1 - (d / R) ** 2)) / A); },
-    (x, l) => .42 + .26 * Math.sin(x * 1.35 + l * 2.1) + .17 * Math.sin(x * 2.9 + l * 4.4) + .06 * Math.sin(x * 5.3 + l)
-  ];
-  const BASE = [0, .1, .27, .43], AMP = [.13, .34, .44, .5], SHIFT = [.35, .6, .35, .16];
+  const hills = (x, l) => .5 + .3 * Math.sin(x * 1.1 + l * 2.1) + .2 * Math.sin(x * 2.3 + l * 4.4);
+  const peaks = x => jag(x * 1.8 * Math.max(1, S / 130), 36) * .93 + jag(x * 8, 58) * .07;
+  const BASE = [0, .1, .24], AMP = [.07, .14, .4], SHIFT = [.35, .5, .16], PAD = .2; /* PAD: height of the ground a drawing stands on */
   const ux = x => (x - W / 2) / S;
   const walkerX = () => { const i = Math.min(N - 1, Math.floor(u)); return mix(X[i], X[i + 1], u - i); };
   function ridge(x, l) {
-    const a = Math.min(N - 1, Math.floor(u)), f = u - a, xx = ux(x) + u * SHIFT[l] + 40;
-    const m = smooth(f * 1.7 - .7 * Math.abs(x - walkerX()) / W);
-    const h = m <= 0 ? TERRAIN[a](xx, l) : m >= 1 ? TERRAIN[a + 1](xx, l) : mix(TERRAIN[a](xx, l), TERRAIN[a + 1](xx, l), m);
-    return yb - Z * BASE[l] - h * (l ? Z * AMP[l] : Math.min(28, Z * AMP[0])) - (l ? 0 : 4);
+    const xx = ux(x) + u * SHIFT[l] + 40; let h = hills(xx, l);
+    if (l === 2) { const m = smooth(u * 1.7 - .7 * Math.abs(x - walkerX()) / W); h = m >= 1 ? h * .7 : mix(peaks(xx), h * .7, m); }
+    let y = yb - Z * BASE[l] - h * Z * AMP[l] - (l ? 0 : 4);
+    if (l === 1) for (let i = 0; i <= N; i++) { const a = weight(i); if (a) y = mix(y, yb - Z * PAD, a * smooth(2 - Math.abs(x - spot(i)) / (ART[i].w * scale() * .6))); }
+    return y;
   }
   const weight = c => smooth(1 - Math.abs(u - c) * 1.6);
+
+  /* Drawings, in units with the origin at bottom left. Each step is [kind, path]: body (filled and outlined), ink, or hot (accent). */
+  const box = (x, y, w, h, r) => `M${x + r} ${y}h${w - 2 * r}a${r} ${r} 0 0 1 ${r} ${r}v${h - 2 * r}a${r} ${r} 0 0 1 ${-r} ${r}h${2 * r - w}a${r} ${r} 0 0 1 ${-r} ${-r}v${2 * r - h}a${r} ${r} 0 0 1 ${r} ${-r}z`;
+  const dot = (x, y, r) => `M${x - r} ${y}a${r} ${r} 0 1 1 ${2 * r} 0a${r} ${r} 0 1 1 ${-2 * r} 0z`;
+  const MARKETS = [-92, -65, -38, -11], LENDERS = [-81, -51, -21], FLOW = [...LENDERS.map(y => [6, y, 78, -51]), ...MARKETS.map(y => [104, -51, 172, y])];
+  const link = ([x0, y0, x1, y1]) => `M${x0} ${y0}C${(x0 + x1) / 2} ${y0} ${(x0 + x1) / 2} ${y1} ${x1} ${y1}`;
+  const ART = [
+    { w: 200, d: [['body', dot(41, -13, 13)], ['body', dot(127, -13, 13)], ['ink', dot(41, -13, 3)], ['ink', dot(127, -13, 3)],
+      ['body', 'M0 -34C4 -48 18 -53 34 -56C46 -74 62 -84 84 -84C112 -84 128 -72 147 -54C170 -54 192 -44 200 -28C201 -18 192 -14 176 -14L20 -14C8 -14 0 -22 0 -34Z'],
+      ['ink', 'M76 -57C74 -70 80 -79 90 -79C112 -79 124 -70 142 -55C120 -52 96 -53 76 -57Z'],
+      ['hot', 'M24 -32H174'], ['hot', 'M112 -32V-58M107 -63L117 -53'], ['hotfill', dot(24, -32, 3.6)], ['hotfill', dot(68, -32, 3.6)], ['hotfill', dot(112, -32, 3.6)], ['hotfill', dot(174, -32, 3.6)]] },
+    { w: 96, glow: [48, -78, 74], d: [['body', dot(25, -8, 8)], ['body', dot(71, -8, 8)], ['body', box(8, -38, 80, 28, 9)], ['ink', 'M72 -24h7'],
+      ['body', box(28, -114, 40, 76, 3)], ['body', 'M36 -114a12 11 0 0 1 24 0z'], ['hot', 'M34 -109V-49'], ['hot', 'M48 -109V-49'], ['hot', 'M62 -109V-49']] },
+    { w: 190, wave: true, d: [['body', box(0, -106, 190, 104, 10)]] },
+    { w: 160, d: [['body', box(0, -108, 156, 106, 10)], ['ink', 'M0 -88H156'], ['ink', dot(12, -98, 2)], ['ink', dot(21, -98, 2)], ['ink', dot(30, -98, 2)],
+      ['ink', 'M16 -72H52'], ['hot', 'M16 -30C34 -32 40 -46 56 -44S82 -36 96 -52S122 -66 140 -68'], ['ink', box(16, -20, 44, 11, 5.5)],
+      ['ink', 'M122 -98V-114a8 8 0 0 1 16 0V-86a5.5 5.5 0 0 1 -11 0V-110']] },
+    { w: 186, flow: true, d: [...FLOW.map(f => ['ink', link(f)]), ...LENDERS.map(y => ['body', dot(4, y, 4)]), ['body', dot(91, -51, 14)], ['hotfill', dot(91, -51, 5)], ...MARKETS.map(y => ['body', box(172, y - 7, 14, 14, 3)])] }
+  ];
+  const ns = 'http://www.w3.org/2000/svg';
+  for (const a of ART) a.d = a.d.map(([k, d]) => { const p = document.createElementNS(ns, 'path'); p.setAttribute('d', d); return [k, new Path2D(d), p.getTotalLength()]; });
+  const scale = () => clamp(Z / 185, .62, 1.25) * (W < 520 ? .88 : 1), spot = i => clamp(X[i], ART[i].w * scale() / 2 + 18, W - ART[i].w * scale() / 2 - 18);
+  function drawing(i, a, ink, hot, fill) {
+    const art = ART[i], s = scale(); cx.save(); cx.translate(spot(i) - art.w * s / 2, yb - Z * PAD); cx.scale(s, s); cx.lineWidth = 1.7 / s;
+    if (art.glow) { const [x, y, r] = art.glow, g = cx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, css(hot, .3 * a)); g.addColorStop(1, css(hot, 0)); cx.fillStyle = g; cx.fillRect(x - r, y - r, 2 * r, 2 * r); }
+    for (const [k, p, len] of art.d) {
+      const c = k.startsWith('hot') ? hot : ink;
+      if (k !== 'ink' && k !== 'hot') { cx.globalAlpha = a; cx.fillStyle = css(k === 'body' ? fill : hot); cx.fill(p); }
+      if (k === 'hotfill') continue;
+      cx.globalAlpha = Math.min(1, a * 3); cx.strokeStyle = css(c); cx.setLineDash(a < 1 ? [len * a, len] : []); cx.stroke(p);
+    }
+    cx.setLineDash([]); cx.globalAlpha = a;
+    if (art.wave) { /* the duty cycle of each pulse follows the sine */
+      const n = 8, L = 14, w = art.w - 2 * L, pw = w / n, ph = now * .3, sine = x => Math.sin(x / w * TAU - ph), end = w * a;
+      cx.beginPath(); cx.moveTo(L, -24); for (let j = 0; j < n && j * pw < end; j++) { const x = j * pw, on = pw * (.5 + .34 * sine(x + pw / 2)), x0 = L + x + (pw - on) / 2; cx.lineTo(x0, -24); cx.lineTo(x0, -84); cx.lineTo(x0 + on, -84); cx.lineTo(x0 + on, -24); cx.lineTo(L + x + pw, -24); }
+      cx.globalAlpha = a * .5; cx.lineWidth = 1.3 / s; cx.strokeStyle = css(ink); cx.stroke();
+      cx.beginPath(); for (let x = 0; x <= end; x += 2) cx.lineTo(L + x, -54 - 22 * sine(x)); cx.globalAlpha = a; cx.lineWidth = 2.6 / s; cx.strokeStyle = css(hot); cx.stroke();
+    }
+    if (art.flow && !reduced) FLOW.forEach(([x0, y0, x1, y1], j) => { const t = (now * .16 + (j < 3 ? j / 3 : .5 + j / 4)) % 1, q = 1 - t, m = (x0 + x1) / 2; cx.fillStyle = css(hot); cx.globalAlpha = a * Math.sin(t * Math.PI); cx.beginPath(); cx.arc(q ** 3 * x0 + 3 * q * t * m + t ** 3 * x1, (q ** 3 + 3 * q * q * t) * y0 + (3 * q * t * t + t ** 3) * y1, 2.6, 0, 7); cx.fill(); });
+    cx.restore();
+  }
 
   function drawSky() {
     const key = u / 2, k = Math.min(1, Math.floor(key)), f = key - k, hor = yb - Z * .3;
@@ -416,72 +447,34 @@ function Range({ land, ground, stops, onStop }) {
     sx.fillStyle = g; sx.fillRect(0, 0, W, H);
     const disc = (x, y, r, c, a, halo, glow) => { const q = sx.createRadialGradient(x, y, 0, x, y, halo); for (let i = 0; i <= 8; i++) q.addColorStop(i / 8, css(c, a * glow * (1 - i / 8) ** 2.4)); sx.fillStyle = q; sx.fillRect(x - halo, y - halo, halo * 2, halo * 2); const e = sx.createRadialGradient(x, y, r * .9, x, y, r * 1.06); e.addColorStop(0, css(c, a)); e.addColorStop(1, css(c, 0)); sx.fillStyle = e; sx.beginPath(); sx.arc(x, y, r * 1.06, 0, 7); sx.fill(); };
     const r = clamp(W * .036, 24, 46), p = u / N, top = yb - Z;
-    const day = [mix(W * .16, W * .84, p), top + Z * .35 - Math.sin(p * 1.9) * Z * .62], dusk = [W * .3, top + Z * (.2 + p * 1.5)];
+    const day = [mix(W * .3, W * .84, p), top + Z * .35 - Math.sin(p * 1.9) * Z * .62], dusk = [W * .46, top + Z * (.2 + p * 1.5)];
     if (th > .01) disc(...day, r, rgb('#ffcf8a'), .95 * th, r * 6, .7);
     if (th < .99) {
       disc(...dusk, r, rgb('#f6c27a'), .9 * (1 - th), r * 6, .6);
       const m = smooth(p * 1.5 - .5), mx = W * .84, my = top + Z * .5 - m * Z * .75, mr = r * .62;
-      for (const s of stars) { const a = (.12 + .88 * smooth(p * 1.3)) * (.35 + .45 * Math.abs(Math.sin(now * s[3] + s[4]))) * (1 - th) * (1 - smooth(s[1] * 1.25 - .15)), near = Math.hypot(s[0] * W - ptr[0], s[1] * hor - ptr[1]) < 180; sx.fillStyle = css([236, 227, 203], clamp(near ? a * 2 : a)); sx.beginPath(); sx.arc(s[0] * W, s[1] * hor, s[2] * (near ? 1.35 : 1), 0, 7); sx.fill(); }
+      for (const s of stars) { const a = (.12 + .88 * smooth(p * 1.3)) * .6 * (1 - th) * (1 - smooth(s[1] * 1.25 - .15)), near = Math.hypot(s[0] * W - ptr[0], s[1] * hor - ptr[1]) < 180; sx.fillStyle = css([236, 227, 203], clamp(near ? a * 2 : a)); sx.beginPath(); sx.arc(s[0] * W, s[1] * hor, s[2] * (near ? 1.35 : 1), 0, 7); sx.fill(); }
       if (m > .01) disc(mx, my, mr, [246, 234, 208], m * .95 * (1 - th), mr * 8, .3);
     }
     return stop(5);
   }
-  const stars = Array.from({ length: 90 }, (_, i) => [hash(i + .3), hash(i * 2.7 + 5), .5 + hash(i * 5.1) * .9, .4 + hash(i * 1.9), hash(i * 8.3) * 6]);
+  const stars = Array.from({ length: 44 }, (_, i) => [hash(i + .3), hash(i * 2.7 + 5), .5 + hash(i * 5.1) * .9]);
 
   function drawLand(glow) {
     cx.clearRect(0, 0, W, H);
-    const step = W > 900 ? 2.5 : 2, n = Math.ceil(W / step) + 1, Y = [], ink = pal(FG), hot = pal(ACC), w = [0, 1, 2, 3, 4].map(weight);
-    const trace = (y, dy = 0) => { cx.beginPath(); for (let i = 0; i < n; i++) cx.lineTo(i * step, y[i] + dy); };
-    cx.lineJoin = 'round'; cx.lineCap = 'round';
-    for (let l = 3; l >= 0; l--) {
-      const y = Y[l] = Float32Array.from({ length: n }, (_, i) => ridge(i * step, l)), base = yb - Z * BASE[l], A = Z * AMP[l];
-      const col = l ? blend(pal(HILL, l), glow, .07 * l) : pal(HILL, 0);
-      trace(y); cx.lineTo(W + 5, H); cx.lineTo(-5, H); cx.closePath(); cx.fillStyle = css(col); cx.fill();
-      if (!l) break;
-      const line = css(ink, 1);
-      if (w[0] > .01 && l > 1) { /* snow */
-        cx.beginPath(); for (let i = 0; i < n; i++) cx.lineTo(i * step, y[i] - .5);
-        for (let i = n - 1; i >= 0; i--) { const h = (base - y[i]) / A, x = ux(i * step) + u * SHIFT[l]; cx.lineTo(i * step, y[i] - .5 + Math.max(0, h - .52) * A * (.75 + .5 * jag(x * 16, l))); }
-        cx.fillStyle = css(blend([246, 226, 214], [255, 255, 255], th), w[0] * mix(.5, .78, th)); cx.fill();
+    const step = W > 900 ? 2.5 : 2, n = Math.ceil(W / step) + 1, ink = pal(FG), hot = pal(ACC), snow = weight(0);
+    let y; cx.lineJoin = 'round'; cx.lineCap = 'round';
+    for (let l = 2; l >= 0; l--) {
+      y = Float32Array.from({ length: n }, (_, i) => ridge(i * step, l));
+      cx.beginPath(); for (let i = 0; i < n; i++) cx.lineTo(i * step, y[i]);
+      cx.lineTo(W + 5, H); cx.lineTo(-5, H); cx.closePath(); cx.fillStyle = css(blend(pal(HILL, l), glow, .08 * l)); cx.fill();
+      if (l === 2 && snow > .01) {
+        const base = yb - Z * BASE[2], A = Z * AMP[2]; cx.beginPath(); for (let i = 0; i < n; i++) cx.lineTo(i * step, y[i] - .5);
+        for (let i = n - 1; i >= 0; i--) cx.lineTo(i * step, y[i] - .5 + Math.max(0, (base - y[i]) / A - .58) * A * (.75 + .5 * jag((ux(i * step) + u * SHIFT[2]) * 16, 2)));
+        cx.fillStyle = css(blend([246, 226, 214], [255, 255, 255], th), snow * mix(.45, .75, th)); cx.fill();
       }
-      if (w[1] > .01 && l < 3) { /* copper traces and vias */
-        cx.save(); trace(y); cx.lineTo(W, H); cx.lineTo(0, H); cx.clip(); cx.strokeStyle = cx.fillStyle = line; cx.lineWidth = 1;
-        for (let k = 1; k < 4; k++) { cx.globalAlpha = w[1] * .34 / k ** .4; trace(y, k * 8); cx.stroke(); }
-        const f = 1.7, o = u * SHIFT[l] + 40; cx.globalAlpha = w[1] * .6;
-        for (let i = Math.floor((ux(0) + o) * f + l * .37); i < (ux(W) + o) * f + l * .37; i++) { const vx = ((i + .4 - l * .37) / f - o) * S + W / 2, vy = y[clamp(Math.round(vx / step), 0, n - 1)]; cx.beginPath(); cx.moveTo(vx, vy + 24); cx.lineTo(vx, vy + 34); cx.stroke(); cx.beginPath(); cx.arc(vx, vy + 37, 3, 0, 7); cx.stroke(); }
-        cx.restore();
-      }
-      if (w[2] > .01) { /* switching pulses: the duty cycle follows each phase */
-        const gap = 7; cx.fillStyle = line; cx.globalAlpha = w[2] * (l === 1 ? .2 : .13);
-        for (let x = gap / 2; x < W; x += gap) { const yy = y[clamp(Math.round(x / step), 0, n - 1)], d = clamp((base - yy) / A), bw = .6 + d * (gap - 2); cx.fillRect(x - bw / 2, yy + 7, bw, Z * .3); }
-        cx.globalAlpha = 1;
-      }
-      if (w[3] > .01 && l < 3) { /* each hill is a bent wire */
-        cx.strokeStyle = line; cx.lineWidth = 1.5; cx.globalAlpha = w[3] * .42; const aw = clip(l), o = u * SHIFT[l] + 40;
-        for (let i = Math.floor((ux(0) + o) / aw + l * .43) - 1; i <= (ux(W) + o) / aw + l * .43; i++) {
-          const c = ((i + .5 - l * .43) * aw - o) * S + W / 2, R = aw * S * .45, t = base - clipTop(i, l) * A, b = yb + 30;
-          const bend = (r, top, l0, r0) => { cx.beginPath(); cx.moveTo(c - r, l0); cx.lineTo(c - r, top + r); cx.arc(c, top + r, r, Math.PI, 0); cx.lineTo(c + r, r0); cx.stroke(); };
-          bend(R * .74, t + R * .26, b, t + R * 2.2); bend(R * .46, t + R * .66, b, b);
-        }
-        cx.globalAlpha = 1;
-      }
-      if (w[4] > .01 && l === 1) network(Y, step, n, w[4], ink, hot);
+      if (l === 1) for (let i = 0; i <= N; i++) { const a = weight(i); if (a > .01) drawing(i, a, ink, hot, blend(pal(HILL, 1), glow, mix(.06, .3, th))); }
     }
-    trail(Y[0], step, n, ink, hot);
-  }
-  const NODES = [.04, .13, .24, .34, .45, .56, .66, .77, .87, .96], LINKS = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8], [8, 9], [0, 2], [1, 4], [3, 5], [4, 7], [6, 8], [5, 9]];
-  function network(Y, step, n, a, ink, hot) {
-    const skip = W < 600 ? 2 : 1, pts = NODES.map(f => { const x = f * W, i = clamp(Math.round(x / step), 0, n - 1); return [x, Math.min(Y[1][i], Y[2][i], Y[3][i]) - 3]; });
-    cx.lineWidth = 1;
-    LINKS.forEach(([i, j], k) => {
-      if (skip > 1 && (k > 8 && k % 2)) return;
-      const [x0, y0] = pts[i], [x1, y1] = pts[j], mx = (x0 + x1) / 2, my = Math.min(y0, y1) - Math.min(Math.abs(x1 - x0) * .32, Z * .42);
-      cx.strokeStyle = css(ink); cx.globalAlpha = a * .38; cx.beginPath(); cx.moveTo(x0, y0); cx.quadraticCurveTo(mx, my, x1, y1); cx.stroke();
-      const t = (now * (.13 + hash(k) * .1) + hash(k + 9)) % 1, q = 1 - t; cx.fillStyle = css(hot); cx.globalAlpha = a * Math.sin(t * Math.PI);
-      cx.beginPath(); cx.arc(q * q * x0 + 2 * q * t * mx + t * t * x1, q * q * y0 + 2 * q * t * my + t * t * y1, 2.4, 0, 7); cx.fill();
-    });
-    pts.forEach(([x, y]) => { cx.globalAlpha = a * .22; cx.fillStyle = css(hot); cx.beginPath(); cx.arc(x, y, 9, 0, 7); cx.fill(); cx.globalAlpha = a; cx.fillStyle = css(ink); cx.beginPath(); cx.arc(x, y, 3, 0, 7); cx.fill(); });
-    cx.globalAlpha = 1;
+    trail(y, step, n, ink, hot);
   }
   function trail(y, step, n, ink, hot) {
     const at = x => y[clamp(Math.round(x / step), 0, n - 1)], wx = walkerX(), wy = at(wx), hill = pal(HILL, 0);
@@ -515,9 +508,10 @@ function Range({ land, ground, stops, onStop }) {
     const i = Math.round(u); if (i !== active) onStop(active = i);
     draw();
   }
-  const LEG = 1.15, REST = .3;
+  const LEG = 1.6, REST = .7;
   const uAt = x => { if (x <= X[0]) return 0; for (let i = 0; i < N; i++) if (x < X[i + 1]) return i + (x - X[i]) / (X[i + 1] - X[i]); return N; };
-  const go = i => { script = null; goal = clamp(i, 0, N); };
+  let touched = false;
+  const go = i => { touched = true; script = null; goal = clamp(i, 0, N); };
 
   /* Drag along the land to walk it; tap near a stop to go there. */
   let grab = null;
@@ -538,7 +532,7 @@ function Range({ land, ground, stops, onStop }) {
   size(); addEventListener('resize', size); new ResizeObserver(size).observe(land);
   if (reduced) u = goal = N;
   requestAnimationFrame(frame);
-  return { walk() { if (!reduced && !script && goal === 0) script = performance.now(); }, go, seconds: LEG * N, get u() { return u; } };
+  return { walk() { if (!reduced && !touched) script = performance.now(); }, go, seconds: LEG * N, get u() { return u; } };
 }
 (() => {
   const root = document.documentElement, btn = document.querySelector('.thm'), tl = btn.querySelector('.tl'), mq = matchMedia('(prefers-color-scheme: dark)');
@@ -617,7 +611,7 @@ function pluck(h, geo, opts = {}) {
   const dark = () => getComputedStyle(root).colorScheme.includes('dark');
   const head = document.querySelector('.head'), hg = document.getElementById('hg'), SKIP = 'a,button,.land,.card,.thm';
   const geo = (W, H) => { const r = head.getBoundingClientRect(); return [W * .5, r.top + r.height * .55, W > 700 ? Math.min(W * .4, r.height * .62) : Math.min(W * .46, r.height * .56)]; };
-  const h = Harmonograph({ canvas: document.getElementById('c'), color: () => css('--line'), alpha: () => dark() ? 0.63 : 0.525, width: 0.7, seconds: 26, center: geo, onStart: () => hg.classList.remove('drift'), onDone: () => hg.classList.add('drift') });
+  const h = Harmonograph({ canvas: document.getElementById('c'), color: () => css('--line'), alpha: () => dark() ? 0.42 : 0.36, width: 0.7, seconds: 26, center: geo, onStart: () => hg.classList.remove('drift'), onDone: () => hg.classList.add('drift') });
   pluck(h, geo, { z: 1, skip: SKIP });
   h.start();
   pointerLight(document.getElementById('c'), () => h.progress < 1, SKIP);
@@ -643,16 +637,16 @@ function pluck(h, geo, opts = {}) {
     tag.classList.add('typing');
     const t = setInterval(() => { cs[i - 1] && cs[i - 1].classList.remove('cur'); cs[i].classList.add('on', 'cur'); if (++i === cs.length) { clearInterval(t); setTimeout(() => tag.classList.add('done'), 400); } }, 58);
   }
-  const h1 = document.querySelector('main h1'), motto = document.querySelector('.motto'), icons = [...document.querySelectorAll('nav a.ic')];
+  const h1 = document.querySelector('main h1'), icons = [...document.querySelectorAll('nav a.ic')];
   const at = (s, f) => setTimeout(f, s * 1000), show = (e, du) => { e.style.setProperty('--du', du + 's'); e.classList.add('show'); };
   const finish = () => root.classList.add('done');
   function intro() {
     root.classList.add('ready');
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { [h1, tag, motto, ...icons].forEach(e => e.classList.add('show')); type(); finish(); return; }
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { [h1, tag, ...icons].forEach(e => e.classList.add('show')); type(); finish(); return; }
     let t = .14;
     at(t, () => show(h1, 1)); t += .9;
     at(t, type); t += (text.length - 1) * .058 + .5;
-    at(t, () => { show(motto, .9); icons.forEach((e, i) => at(i * .08, () => show(e, .7))); }); t += .5;
+    at(t, () => { icons.forEach((e, i) => at(i * .08, () => show(e, .7))); }); t += .5;
     at(t, () => range.walk()); at(t + range.seconds, finish);
   }
   Promise.race([document.fonts && document.fonts.ready, new Promise(r => setTimeout(r, 200))]).then(() => requestAnimationFrame(intro));
